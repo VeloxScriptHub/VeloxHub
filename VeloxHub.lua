@@ -1,11 +1,10 @@
--- VeloxHub v2.0
+-- VeloxHub v2.2
 -- loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/VeloxHub.lua",true))()
 
 local Players          = game:GetService("Players")
 local TweenService     = game:GetService("TweenService")
-local HttpService      = game:GetService("HttpService")
-local RunService       = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local RunService       = game:GetService("RunService")
 local LP               = Players.LocalPlayer
 local PlayerGui        = LP.PlayerGui
 
@@ -14,156 +13,213 @@ local CFG = {
     WorkInkURL = "https://work.ink/2sLw/veloxhub-key",
     KeyFile    = "VeloxHub_key.txt",
     ChessURL   = "https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",
-    Version    = "v2.0",
+    Version    = "2.2",
 }
 
-local T = {
-    BG      = Color3.fromRGB(5,   5,  18),
-    Surface = Color3.fromRGB(11,  11,  30),
-    Card    = Color3.fromRGB(16,  16,  42),
-    CardHov = Color3.fromRGB(22,  22,  55),
-    Border  = Color3.fromRGB(40,  40,  85),
-    Accent  = Color3.fromRGB(139, 92, 246),
-    Blue    = Color3.fromRGB(59, 130, 246),
-    Cyan    = Color3.fromRGB(6,  182, 212),
-    Pink    = Color3.fromRGB(236, 72, 153),
-    Green   = Color3.fromRGB(16, 185, 129),
-    Amber   = Color3.fromRGB(245,158,  11),
-    Text    = Color3.fromRGB(235,235, 255),
-    Sub     = Color3.fromRGB(130,130, 180),
-    Muted   = Color3.fromRGB(70,  70, 110),
-    White   = Color3.fromRGB(255,255, 255),
+-- Design tokens — feel free to swap accent to any hue
+local D = {
+    bg0     = Color3.fromRGB(4,   4,  14),   -- deepest bg
+    bg1     = Color3.fromRGB(8,   8,  20),   -- surface
+    bg2     = Color3.fromRGB(12,  12, 28),   -- card
+    bg2h    = Color3.fromRGB(17,  17, 38),   -- card hover
+    border  = Color3.fromRGB(28,  28, 58),   -- subtle border
+    borderB = Color3.fromRGB(80,  60,160),   -- bright border
+    accent  = Color3.fromRGB(124, 58, 237),  -- violet
+    accentL = Color3.fromRGB(167,139, 250),  -- violet light
+    blue    = Color3.fromRGB(59, 130, 246),
+    cyan    = Color3.fromRGB(6,  182, 212),
+    green   = Color3.fromRGB(16, 185, 129),
+    red     = Color3.fromRGB(239, 68,  68),
+    amber   = Color3.fromRGB(245,158,  11),
+    pink    = Color3.fromRGB(236, 72, 153),
+    text0   = Color3.fromRGB(240,240, 255),  -- primary text
+    text1   = Color3.fromRGB(160,160, 200),  -- secondary text
+    text2   = Color3.fromRGB(80,  80, 120),  -- muted
+    white   = Color3.fromRGB(255,255, 255),
 }
 
-local CAT_COLOR = {
-    Horror            = Color3.fromRGB(239, 68,  68),
-    Simulator         = Color3.fromRGB(59, 130, 246),
-    Adventure         = Color3.fromRGB(245,158,  11),
-    Roleplay          = Color3.fromRGB(139, 92, 246),
-    Combat            = Color3.fromRGB(236, 72, 153),
-    ["Tower Defense"] = Color3.fromRGB(16, 185, 129),
-    Chess             = Color3.fromRGB(6,  182, 212),
-    Tycoon            = Color3.fromRGB(245,158,  11),
-    Obby              = Color3.fromRGB(16, 185, 129),
+local CAT_DOT = {
+    Chess             = D.cyan,
+    Simulator         = D.blue,
+    Combat            = D.pink,
+    Roleplay          = D.accent,
+    Horror            = D.red,
+    Adventure         = D.amber,
+    ["Tower Defense"] = D.green,
+    Obby              = D.green,
 }
 
-local SELL_LEMONS_CODE = [[
+-- ═══════════════════════════════════════════════════
+--  SELL LEMONS  (ProximityPrompt + touch + remote)
+-- ═══════════════════════════════════════════════════
+local SELL_LEMONS_FARM = [[
 local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 local Char = LP.Character or LP.CharacterAdded:Wait()
 local HRP = Char:WaitForChild("HumanoidRootPart")
 local Hum = Char:WaitForChild("Humanoid")
 local enabled = true
-_G.VeloxSellLemons = true
+_G.VeloxSellLemonsRunning = true
+
+if LP.PlayerGui:FindFirstChild("VeloxFarmHUD") then LP.PlayerGui.VeloxFarmHUD:Destroy() end
+local sg = Instance.new("ScreenGui", LP.PlayerGui)
+sg.Name = "VeloxFarmHUD"; sg.ResetOnSpawn = false
+local lbl = Instance.new("TextLabel", sg)
+lbl.Size = UDim2.new(0,260,0,30); lbl.Position = UDim2.new(0.5,-130,0,8)
+lbl.BackgroundColor3 = Color3.fromRGB(6,6,16)
+lbl.BackgroundTransparency = 0.05
+lbl.TextColor3 = Color3.fromRGB(167,139,250)
+lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 12
+lbl.Text = "VeloxHub  —  Sell Lemons  —  Starting"
+Instance.new("UICorner",lbl).CornerRadius = UDim.new(0,8)
+Instance.new("UIStroke",lbl).Color = Color3.fromRGB(80,60,160)
+local stopBtn = Instance.new("TextButton", sg)
+stopBtn.Size = UDim2.new(0,50,0,22); stopBtn.Position = UDim2.new(0.5,110,0,12)
+stopBtn.BackgroundColor3 = Color3.fromRGB(100,20,20)
+stopBtn.TextColor3 = Color3.fromRGB(240,100,100)
+stopBtn.Font = Enum.Font.GothamBold; stopBtn.TextSize = 11; stopBtn.Text = "stop"
+Instance.new("UICorner",stopBtn).CornerRadius = UDim.new(0,6)
+stopBtn.MouseButton1Click:Connect(function()
+    enabled = false; _G.VeloxSellLemonsRunning = false; sg:Destroy()
+    pcall(function() Hum.WalkSpeed = 16 end)
+end)
+
+local function tpTo(pos)
+    if HRP then HRP.CFrame = CFrame.new(pos + Vector3.new(0,3,0)) end
+end
+
+local function fireProximityPrompts(obj)
+    if not obj then return end
+    local root = obj:IsA("Model") and obj or obj.Parent
+    if not root then return end
+    for _, pp in pairs(root:GetDescendants()) do
+        if pp:IsA("ProximityPrompt") then
+            pcall(function() pp:InputHoldBegin() end)
+            task.wait(math.max(0.05, pp.HoldDuration))
+            pcall(function() pp:InputHoldEnd() end)
+        end
+    end
+end
+
+local function touchObj(obj)
+    if obj:IsA("BasePart") then
+        pcall(function() obj.Touched:Fire(HRP) end)
+        pcall(function() HRP.Touched:Fire(obj) end)
+    elseif obj:IsA("Model") then
+        for _, p in pairs(obj:GetDescendants()) do
+            if p:IsA("BasePart") then
+                pcall(function() p.Touched:Fire(HRP) end)
+                pcall(function() HRP.Touched:Fire(p) end)
+            end
+        end
+    end
+end
 
 local function fireRemote(name, ...)
     for _, obj in pairs(game:GetDescendants()) do
         if obj.Name == name then
-            if obj:IsA("RemoteEvent") then pcall(function() obj:FireServer(...) end) end
-            if obj:IsA("RemoteFunction") then pcall(function() obj:InvokeServer(...) end) end
+            pcall(function()
+                if obj:IsA("RemoteEvent") then obj:FireServer(...)
+                elseif obj:IsA("RemoteFunction") then obj:InvokeServer(...) end
+            end)
         end
     end
 end
 
-local function objPos(obj)
+local function getPos(obj)
     if obj:IsA("Model") then
         local ok, cf = pcall(function() return obj:GetPivot() end)
         if ok then return cf.Position end
         if obj.PrimaryPart then return obj.PrimaryPart.Position end
-        return nil
-    end
-    if obj:IsA("BasePart") then return obj.Position end
+        for _, p in pairs(obj:GetChildren()) do
+            if p:IsA("BasePart") then return p.Position end
+        end
+    elseif obj:IsA("BasePart") then return obj.Position end
     return nil
 end
 
-if LP.PlayerGui:FindFirstChild("VeloxSellHUD") then LP.PlayerGui.VeloxSellHUD:Destroy() end
-local sg = Instance.new("ScreenGui", LP.PlayerGui)
-sg.Name = "VeloxSellHUD"
-sg.ResetOnSpawn = false
-local lbl = Instance.new("TextLabel", sg)
-lbl.Size = UDim2.new(0,320,0,34)
-lbl.Position = UDim2.new(0.5,-160,0,10)
-lbl.BackgroundColor3 = Color3.fromRGB(8,8,22)
-lbl.BackgroundTransparency = 0.1
-lbl.TextColor3 = Color3.fromRGB(255,220,30)
-lbl.Font = Enum.Font.GothamBold
-lbl.TextSize = 13
-lbl.Text = "🍋 VeloxHub - Sell Lemons Active"
-Instance.new("UICorner",lbl).CornerRadius = UDim.new(0,8)
-Instance.new("UIStroke",lbl).Color = Color3.fromRGB(220,170,0)
-local stopBtn = Instance.new("TextButton", sg)
-stopBtn.Size = UDim2.new(0,60,0,26)
-stopBtn.Position = UDim2.new(0.5,130,0,14)
-stopBtn.BackgroundColor3 = Color3.fromRGB(180,30,30)
-stopBtn.TextColor3 = Color3.fromRGB(255,255,255)
-stopBtn.Font = Enum.Font.GothamBold
-stopBtn.TextSize = 12
-stopBtn.Text = "STOP"
-Instance.new("UICorner",stopBtn).CornerRadius = UDim.new(0,6)
-stopBtn.MouseButton1Click:Connect(function()
-    enabled = false; _G.VeloxSellLemons = false; sg:Destroy()
-    pcall(function() Hum.WalkSpeed = 16 end)
-end)
+local skipWords = {sell=1,shop=1,sign=1,label=1,gui=1,shadow=1,floor=1,base=1,wall=1,terrain=1,plate=1}
+local lemonWords = {"Lemon","lemon","LEMON"}
 
 local cycle = 0
-while enabled and _G.VeloxSellLemons do
+while enabled and _G.VeloxSellLemonsRunning do
     task.wait(0.1)
     Char = LP.Character
     if not Char then task.wait(1) continue end
-    HRP = Char:FindFirstChild("HumanoidRootPart")
-    Hum = Char:FindFirstChild("Humanoid")
+    HRP  = Char:FindFirstChild("HumanoidRootPart")
+    Hum  = Char:FindFirstChild("Humanoid")
     if not HRP or not Hum then task.wait(1) continue end
-    Hum.WalkSpeed = 50
-    local lemons = {}
+    Hum.WalkSpeed = 60
+
+    -- collect lemons
+    local lemObjs = {}
     for _, obj in pairs(workspace:GetDescendants()) do
-        local n = obj.Name:lower()
-        if (n:find("lemon") or n:find("fruit")) and not n:find("sell") and not n:find("shop") and not n:find("sign") then
-            local p = objPos(obj)
-            if p then table.insert(lemons, {obj=obj, pos=p}) end
-        end
-    end
-    for _, item in pairs(lemons) do
-        if not enabled then break end
-        HRP.CFrame = CFrame.new(item.pos + Vector3.new(0,0,2))
-        task.wait(0.07)
-        fireRemote("PickLemon", item.obj)
-        fireRemote("CollectLemon", item.obj)
-        fireRemote("Collect", item.obj)
-        fireRemote("Pick", item.obj)
-        fireRemote("GrabFruit", item.obj)
-        lbl.Text = "🍋 Collecting... (" .. #lemons .. " lemons)"
-        task.wait(0.04)
-    end
-    for _, obj in pairs(workspace:GetDescendants()) do
-        if obj.Name:lower():find("sell") then
-            local p = objPos(obj)
-            if p then
-                HRP.CFrame = CFrame.new(p + Vector3.new(0,0,3))
-                task.wait(0.12)
-                fireRemote("SellLemons"); fireRemote("Sell"); fireRemote("SellAll"); fireRemote("SellItems"); fireRemote("SellFruit")
-                lbl.Text = "🍋 Selling..."
-                task.wait(0.15)
-                break
+        local n = obj.Name
+        local isLemon = false
+        for _, kw in pairs(lemonWords) do if n:find(kw) then isLemon=true; break end end
+        if isLemon then
+            local skip = false
+            for sw in pairs(skipWords) do if n:lower():find(sw) then skip=true; break end end
+            if not skip then
+                local sz = 999
+                if obj:IsA("BasePart") then sz=obj.Size.Magnitude end
+                if obj:IsA("Model") and obj.PrimaryPart then sz=obj.PrimaryPart.Size.Magnitude end
+                local p = getPos(obj)
+                if p and sz < 15 then table.insert(lemObjs,{obj=obj,pos=p}) end
             end
         end
     end
+    -- CollectionService fallback
+    for _, obj in pairs(game:GetService("CollectionService"):GetTagged("Lemon")) do
+        local p=getPos(obj); if p then table.insert(lemObjs,{obj=obj,pos=p}) end
+    end
+    for _, obj in pairs(game:GetService("CollectionService"):GetTagged("Collectible")) do
+        local p=getPos(obj); if p then table.insert(lemObjs,{obj=obj,pos=p}) end
+    end
+
+    lbl.Text = "VeloxHub  —  Collecting ("..#lemObjs..")"
+    for _, item in pairs(lemObjs) do
+        if not enabled then break end
+        tpTo(item.pos); task.wait(0.07)
+        touchObj(item.obj)
+        fireProximityPrompts(item.obj)
+        fireRemote("PickupLemon",item.obj); fireRemote("PickLemon",item.obj)
+        fireRemote("CollectLemon",item.obj); fireRemote("Collect",item.obj)
+        fireRemote("Pick",item.obj); fireRemote("GrabLemon",item.obj)
+        task.wait(0.04)
+    end
+
+    -- sell
+    for _, obj in pairs(workspace:GetDescendants()) do
+        local n = obj.Name:lower()
+        if n:find("sell") or n:find("cashier") or n:find("register") then
+            local p=getPos(obj)
+            if p then
+                tpTo(p); task.wait(0.15)
+                fireProximityPrompts(obj:IsA("Model") and obj or obj.Parent)
+                fireRemote("SellLemons"); fireRemote("Sell"); fireRemote("SellAll")
+                fireRemote("SellItems"); fireRemote("SellLemon"); fireRemote("SellFruit")
+                lbl.Text = "VeloxHub  —  Sold  —  Cycle "..cycle
+                task.wait(0.2); break
+            end
+        end
+    end
+
     cycle = cycle + 1
     if cycle % 5 == 0 then
         for _, obj in pairs(workspace:GetDescendants()) do
             if obj.Name:lower():find("upgrade") then
-                local p = objPos(obj)
+                local p=getPos(obj)
                 if p then
-                    HRP.CFrame = CFrame.new(p + Vector3.new(0,0,3))
-                    task.wait(0.12)
+                    tpTo(p); task.wait(0.15)
+                    fireProximityPrompts(obj:IsA("Model") and obj or obj.Parent)
                     fireRemote("BuyUpgrade"); fireRemote("Upgrade"); fireRemote("Purchase")
-                    lbl.Text = "🍋 Upgrading..."
-                    task.wait(0.15)
-                    break
+                    task.wait(0.15); break
                 end
             end
         end
     end
-    lbl.Text = "🍋 VeloxHub | Cycle " .. cycle .. " | WS: 50"
+    lbl.Text = "VeloxHub  —  Farming  —  Cycle "..cycle
 end
 ]]
 
@@ -172,83 +228,65 @@ local LP = game:GetService("Players").LocalPlayer
 local function patch(root)
     for _, v in pairs(root:GetDescendants()) do
         local n = v.Name:lower()
-        if n:find("capac") or n:find("maxlem") or n:find("maxfruit") or n:find("maxcarry") then
-            if v:IsA("IntValue") or v:IsA("NumberValue") then
-                v.Value = 999999
-                v.Changed:Connect(function() v.Value = 999999 end)
+        if n:find("capac") or n:find("maxlem") or n:find("maxfruit") or n:find("maxcarry") or n:find("storage") then
+            if v:IsA("IntValue") or v:IsA("NumberValue") or v:IsA("IntConstrainedValue") then
+                pcall(function() v.Value = 999999 end)
+                v.Changed:Connect(function() pcall(function() v.Value = 999999 end) end)
             end
         end
     end
 end
-patch(LP)
-patch(game:GetService("ReplicatedStorage"))
-print("VeloxHub: Inf Capacity active")
+patch(LP); patch(game:GetService("ReplicatedStorage")); patch(workspace)
+print("VeloxHub: Inf Capacity")
 ]]
 
+-- ═══════════════════════════════════════════════════
+--  GAMES DATABASE
+-- ═══════════════════════════════════════════════════
 local GAMES = {
-    {
-        name="Sell Lemons", icon="🍋", category="Simulator", placeId=79268393072444,
-        scripts={
-            {name="Auto Farm + Sell + Upgrade", desc="Max speed, auto collect lemons, sell, buy upgrades, loop", key=false, code=SELL_LEMONS_CODE},
-            {name="Inf Carry Capacity",          desc="Remove lemon carry limit completely",                     key=false, code=SELL_LEMONS_CAPAC},
-        }
-    },
-    {
-        name="RoChess", icon="♟️", category="Chess", placeId=7369436112,
-        scripts={{name="Best Move Arrow", desc="Stockfish AI shows best move with green arrow overlay", key=false,
-            code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}
-    },
-    {
-        name="Chess Duels", icon="⚔️", category="Chess", placeId=10239749043,
-        scripts={{name="Best Move Arrow", desc="Stockfish AI shows best move with green arrow overlay", key=false,
-            code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}
-    },
-    {
-        name="Play Chess!", icon="👑", category="Chess", placeId=10001628503,
-        scripts={{name="Best Move Arrow", desc="Stockfish AI shows best move with green arrow overlay", key=false,
-            code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}
-    },
-    {
-        name="Pet Simulator X", icon="🐾", category="Simulator", placeId=6284583030,
-        scripts={
-            {name="Auto Farm Coins",     desc="Auto collect coins and chests",   key=true,  code='print("KEY REQUIRED")'},
-            {name="Auto Hatch Best Egg", desc="Hatch eggs automatically",        key=true,  code='print("KEY REQUIRED")'},
-        }
-    },
-    {
-        name="Da Hood", icon="🔫", category="Combat", placeId=2788229376,
-        scripts={
-            {name="Silent Aimbot", desc="Lock onto nearest target silently",     key=true,  code='print("KEY REQUIRED")'},
-            {name="Gun Mods",      desc="No recoil, inf ammo, fast fire rate",   key=false, code='print("VeloxHub: Gun Mods active")'},
-        }
-    },
-    {
-        name="Arsenal", icon="⚡", category="Combat", placeId=286090429,
-        scripts={
-            {name="Silent Aimbot", desc="Silent aim at head with FOV circle",   key=true,  code='print("KEY REQUIRED")'},
-            {name="No Recoil",     desc="Remove all weapon recoil",              key=false, code='print("VeloxHub: No Recoil active")'},
-        }
-    },
-    {
-        name="Brookhaven RP", icon="🏘️", category="Roleplay", placeId=4924922222,
-        scripts={
-            {name="Speed Hack", desc="Set walk speed to 100", key=false,
-             code='game:GetService("Players").LocalPlayer.Character.Humanoid.WalkSpeed=100'},
-            {name="Fly Hack",   desc="Press F to toggle flying", key=false, code=[[
-local UIS=game:GetService("UserInputService")
-local LP=game:GetService("Players").LocalPlayer
-local Char=LP.Character
-local HRP=Char:FindFirstChild("HumanoidRootPart")
+    {name="Sell Lemons",      category="Simulator",     placeId=79268393072444,
+     scripts={
+         {name="Auto Farm + Sell + Upgrade", desc="Max speed • collect all lemons • auto sell • buy upgrades • loop", key=false, code=SELL_LEMONS_FARM},
+         {name="Infinite Carry Capacity",    desc="Patches all capacity values to 999,999 and watches for resets",   key=false, code=SELL_LEMONS_CAPAC},
+     }},
+    {name="RoChess",           category="Chess",         placeId=7369436112,
+     scripts={{name="Best Move Overlay", desc="Stockfish depth-15 engine draws arrow on best move every 3 seconds", key=false,
+         code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}},
+    {name="Chess Duels",       category="Chess",         placeId=10239749043,
+     scripts={{name="Best Move Overlay", desc="Stockfish depth-15 engine draws arrow on best move every 3 seconds", key=false,
+         code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}},
+    {name="Play Chess!",       category="Chess",         placeId=10001628503,
+     scripts={{name="Best Move Overlay", desc="Stockfish depth-15 engine draws arrow on best move every 3 seconds", key=false,
+         code='loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()'}}},
+    {name="Pet Simulator X",   category="Simulator",     placeId=6284583030,
+     scripts={
+         {name="Auto Farm Coins",     desc="Collects coins and opens chests automatically",    key=true,  code='print("KEY REQUIRED")'},
+         {name="Auto Hatch Best Egg", desc="Hatches the highest-value available egg on loop",  key=true,  code='print("KEY REQUIRED")'},
+     }},
+    {name="Da Hood",           category="Combat",        placeId=2788229376,
+     scripts={
+         {name="Silent Aimbot",  desc="Locks aim to nearest player without visible snapping",  key=true,  code='print("KEY REQUIRED")'},
+         {name="Gun Mods",       desc="Removes recoil and spread from all weapons",             key=false, code='print("VeloxHub: Gun Mods")'},
+     }},
+    {name="Arsenal",           category="Combat",        placeId=286090429,
+     scripts={
+         {name="Silent Aimbot",  desc="Silent headlock with configurable FOV circle",          key=true,  code='print("KEY REQUIRED")'},
+         {name="No Recoil",      desc="Zeroes recoil on all weapons",                          key=false, code='print("VeloxHub: No Recoil")'},
+     }},
+    {name="Brookhaven RP",     category="Roleplay",      placeId=4924922222,
+     scripts={
+         {name="Speed",          desc="Sets WalkSpeed to 100",                                 key=false,
+          code='game:GetService("Players").LocalPlayer.Character.Humanoid.WalkSpeed=100'},
+         {name="Fly",            desc="Press F to toggle flight • WASD + Space/Shift to move", key=false, code=[[
+local UIS=game:GetService("UserInputService"); local LP=game:GetService("Players").LocalPlayer
+local Char=LP.Character; local HRP=Char:FindFirstChild("HumanoidRootPart")
 local bg=Instance.new("BodyGyro"); bg.MaxTorque=Vector3.new(1e9,1e9,1e9); bg.P=1e4
 local bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(1e9,1e9,1e9)
 local flying=false
 UIS.InputBegan:Connect(function(k)
-    if k.KeyCode==Enum.KeyCode.F then
-        flying=not flying
+    if k.KeyCode==Enum.KeyCode.F then flying=not flying
         if flying then bg.Parent=HRP; bv.Parent=HRP
-        else bg.Parent=nil; bv.Parent=nil; HRP.Velocity=Vector3.zero end
-    end
-end)
+        else bg.Parent=nil; bv.Parent=nil; HRP.Velocity=Vector3.zero end end end)
 game:GetService("RunService").Heartbeat:Connect(function()
     if not flying then return end
     local cam=workspace.CurrentCamera; local mv=Vector3.zero
@@ -259,70 +297,50 @@ game:GetService("RunService").Heartbeat:Connect(function()
     if UIS:IsKeyDown(Enum.KeyCode.Space) then mv=mv+Vector3.new(0,1,0) end
     if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then mv=mv-Vector3.new(0,1,0) end
     bv.Velocity=mv*60
-    if mv.Magnitude>0 then bg.CFrame=CFrame.lookAt(Vector3.zero,mv) end
-end)
-print("VeloxHub: Fly active - press F to toggle")]]},
-        }
-    },
-    {
-        name="Tower of Hell", icon="🗼", category="Obby", placeId=1962086868,
-        scripts={
-            {name="Noclip",   desc="Walk through all walls", key=false, code=[[
+    if mv.Magnitude>0 then bg.CFrame=CFrame.lookAt(Vector3.zero,mv) end end)]]},
+     }},
+    {name="Tower of Hell",     category="Obby",          placeId=1962086868,
+     scripts={
+         {name="Noclip",        desc="Disables collision on all character parts each frame",   key=false, code=[[
 local noclip=true
 game:GetService("RunService").Stepped:Connect(function()
-    if noclip then
-        for _,v in pairs(game:GetService("Players").LocalPlayer.Character:GetDescendants()) do
-            if v:IsA("BasePart") then v.CanCollide=false end
-        end
-    end
-end); print("VeloxHub: Noclip ON")]]},
-            {name="Inf Jump", desc="Jump infinitely", key=false, code=[[
-local UIS=game:GetService("UserInputService")
-local LP=game:GetService("Players").LocalPlayer
-UIS.JumpRequest:Connect(function()
-    local c=LP.Character
+    if noclip then for _,v in pairs(game:GetService("Players").LocalPlayer.Character:GetDescendants()) do
+        if v:IsA("BasePart") then v.CanCollide=false end end end end)]]},
+         {name="Infinite Jump",  desc="Fires the jump state on every jump request",            key=false, code=[[
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    local c=game:GetService("Players").LocalPlayer.Character
     if c then local h=c:FindFirstChildOfClass("Humanoid")
-        if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
-    end
-end); print("VeloxHub: Inf Jump ON")]]},
-        }
-    },
-    {
-        name="Jailbreak", icon="🚔", category="Adventure", placeId=606849621,
-        scripts={
-            {name="Auto Rob",      desc="Auto rob bank and store", key=true,  code='print("KEY REQUIRED")'},
-            {name="Vehicle Speed", desc="Max vehicle speed hack",  key=false, code='print("VeloxHub: Vehicle Speed active")'},
-        }
-    },
-    {
-        name="Anime Defenders", icon="🌸", category="Tower Defense", placeId=15532962291,
-        scripts={
-            {name="Auto Place Units", desc="Auto place best units on map", key=true,  code='print("KEY REQUIRED")'},
-            {name="Inf Gold",         desc="Gold multiplier hack",         key=false, code='print("VeloxHub: Inf Gold active")'},
-        }
-    },
-    {
-        name="Blox Fruits", icon="🌊", category="Adventure", placeId=2753915549,
-        scripts={
-            {name="Auto Farm",      desc="Auto kill mobs and level up",    key=true,  code='print("KEY REQUIRED")'},
-            {name="Fruit Notifier", desc="Alert when devil fruit spawns",  key=false, code='print("VeloxHub: Fruit Notifier active")'},
-        }
-    },
+        if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end end)]]},
+     }},
+    {name="Jailbreak",         category="Adventure",     placeId=606849621,
+     scripts={
+         {name="Auto Rob",      desc="Automatically robs bank and store on loop",              key=true,  code='print("KEY REQUIRED")'},
+         {name="Vehicle Boost", desc="Increases vehicle speed cap",                            key=false, code='print("VeloxHub: Vehicle Boost")'},
+     }},
+    {name="Blox Fruits",       category="Adventure",     placeId=2753915549,
+     scripts={
+         {name="Auto Farm",     desc="Kills mobs and levels up automatically",                 key=true,  code='print("KEY REQUIRED")'},
+         {name="Fruit Notifier",desc="Alerts when a devil fruit spawns on the map",            key=false, code='print("VeloxHub: Fruit Notifier")'},
+     }},
 }
 
--- Auto detect current game
-local currentPlaceId = game.PlaceId
-local detectedGame   = nil
+local detectedGame = nil
 for _, g in pairs(GAMES) do
-    if g.placeId == currentPlaceId then detectedGame = g; break end
+    if g.placeId == game.PlaceId then detectedGame = g; break end
 end
 
--- Helpers
-local function tw(obj, props, t, style)
-    TweenService:Create(obj, TweenInfo.new(t or 0.25, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
+-- ═══════════════════════════════════════════════════
+--  UI HELPERS
+-- ═══════════════════════════════════════════════════
+local function tw(obj, props, t, style, dir)
+    TweenService:Create(obj,
+        TweenInfo.new(t or 0.22, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out),
+        props):Play()
 end
 local function sp(obj, props, t)
-    TweenService:Create(obj, TweenInfo.new(t or 0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), props):Play()
+    TweenService:Create(obj,
+        TweenInfo.new(t or 0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        props):Play()
 end
 local function mk(cls, parent, props)
     local o = Instance.new(cls)
@@ -330,550 +348,595 @@ local function mk(cls, parent, props)
     if parent then o.Parent=parent end
     return o
 end
-local function rnd(p, r) mk("UICorner", p, {CornerRadius=UDim.new(0,r or 8)}) end
-local function brd(p, c, t) mk("UIStroke", p, {Color=c or T.Border, Thickness=t or 1, ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
-local function grad(p, c0, c1, r) mk("UIGradient", p, {Color=ColorSequence.new(c0,c1), Rotation=r or 90}) end
+local function rnd(p,r)  mk("UICorner",p,{CornerRadius=UDim.new(0,r or 8)}) end
+local function brd(p,c,t) mk("UIStroke",p,{Color=c or D.border,Thickness=t or 1,
+    ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+
 local function ripple(btn, color)
     btn.MouseButton1Click:Connect(function()
         local r = mk("Frame", btn, {
             AnchorPoint=Vector2.new(0.5,0.5), Position=UDim2.fromScale(0.5,0.5),
-            Size=UDim2.fromOffset(0,0), BackgroundColor3=color or T.White,
-            BackgroundTransparency=0.65, ZIndex=btn.ZIndex+10, BorderSizePixel=0,
+            Size=UDim2.fromOffset(0,0), BackgroundColor3=color or D.white,
+            BackgroundTransparency=0.75, ZIndex=btn.ZIndex+10, BorderSizePixel=0,
         })
-        rnd(r, 999)
+        rnd(r,999)
         local sz = math.max(btn.AbsoluteSize.X, btn.AbsoluteSize.Y)*2.5
-        tw(r, {Size=UDim2.fromOffset(sz,sz), BackgroundTransparency=1}, 0.5)
+        tw(r,{Size=UDim2.fromOffset(sz,sz),BackgroundTransparency=1},0.5)
         task.delay(0.5, function() if r then r:Destroy() end end)
     end)
 end
+
 local function execCode(code)
-    local fn, err = loadstring(code)
-    if fn then local ok,e2=pcall(fn); if not ok then warn("VeloxHub:",e2) end
+    local fn,err = loadstring(code)
+    if fn then local ok,e2=pcall(fn); if not ok then warn("VeloxHub exec:",e2) end
     else warn("VeloxHub parse:",err) end
 end
 
-if PlayerGui:FindFirstChild("VeloxHubV2") then PlayerGui.VeloxHubV2:Destroy() end
-local ROOT = mk("ScreenGui", PlayerGui, {Name="VeloxHubV2", ResetOnSpawn=false,
-    ZIndexBehavior=Enum.ZIndexBehavior.Sibling, DisplayOrder=100})
-
--- ════════════════ LOADING SCREEN ════════════════
-local function ShowLoading(onDone)
-    local LF = mk("Frame", ROOT, {Size=UDim2.fromScale(1,1), BackgroundColor3=T.BG, ZIndex=50})
-    grad(LF, Color3.fromRGB(5,5,18), Color3.fromRGB(10,5,30), 135)
-    for _, cfg in ipairs({
-        {UDim2.fromOffset(-100,-100), 400, Color3.fromRGB(80,30,160), 0.78},
-        {UDim2.new(1,50,1,50), 300, Color3.fromRGB(20,80,220), 0.78},
-    }) do
-        local b = mk("Frame", LF, {Position=cfg[1], Size=UDim2.fromOffset(cfg[2],cfg[2]),
-            BackgroundColor3=cfg[3], BackgroundTransparency=cfg[4], ZIndex=51})
-        rnd(b, 999)
-    end
-
-    local Center = mk("Frame", LF, {Size=UDim2.fromOffset(360,300),
-        Position=UDim2.fromScale(0.5,0.5), AnchorPoint=Vector2.new(0.5,0.5),
-        BackgroundTransparency=1, ZIndex=52})
-
-    local ring = mk("Frame", Center, {Size=UDim2.fromOffset(120,120),
-        Position=UDim2.fromScale(0.5,0), AnchorPoint=Vector2.new(0.5,0),
-        BackgroundTransparency=1, ZIndex=53})
-    local rc = mk("Frame", ring, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, ZIndex=53})
-    mk("UIStroke", rc, {Color=T.Accent, Thickness=4, ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-    rnd(rc, 999)
-    local dot = mk("Frame", ring, {Size=UDim2.fromOffset(14,14), BackgroundColor3=T.Accent, ZIndex=55})
-    rnd(dot, 7)
-    local glow = mk("Frame", ring, {Size=UDim2.fromOffset(80,80), Position=UDim2.fromScale(0.5,0.5),
-        AnchorPoint=Vector2.new(0.5,0.5), BackgroundColor3=T.Accent, BackgroundTransparency=0.8, ZIndex=52})
-    rnd(glow, 999)
-    mk("TextLabel", ring, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, Text="⚡",
-        Font=Enum.Font.GothamBold, TextSize=48, TextColor3=T.Accent, ZIndex=54})
-    mk("TextLabel", Center, {Size=UDim2.new(1,0,0,38), Position=UDim2.fromOffset(0,130),
-        BackgroundTransparency=1, Text="VeloxHub", Font=Enum.Font.GothamBold,
-        TextSize=32, TextColor3=T.Text, ZIndex=53})
-    mk("TextLabel", Center, {Size=UDim2.new(1,0,0,22), Position=UDim2.fromOffset(0,168),
-        BackgroundTransparency=1, Text="The Ultimate Script Hub",
-        Font=Enum.Font.Gotham, TextSize=14, TextColor3=T.Sub, ZIndex=53})
-
-    local barBg = mk("Frame", Center, {Size=UDim2.new(1,0,0,6), Position=UDim2.fromOffset(0,218),
-        BackgroundColor3=Color3.fromRGB(20,20,45), ZIndex=53})
-    rnd(barBg, 3)
-    local barFill = mk("Frame", barBg, {Size=UDim2.fromScale(0,1), BackgroundColor3=T.Accent, ZIndex=54})
-    rnd(barFill, 3)
-    grad(barFill, T.Accent, T.Cyan, 90)
-    local sLbl = mk("TextLabel", Center, {Size=UDim2.new(1,0,0,20), Position=UDim2.fromOffset(0,230),
-        BackgroundTransparency=1, Text="Initializing...", Font=Enum.Font.Gotham,
-        TextSize=12, TextColor3=T.Muted, ZIndex=53})
-
-    task.spawn(function()
-        local a = 0
-        while LF and LF.Parent do
-            a = a + 4
-            local rad = math.rad(a)
-            dot.Position = UDim2.fromOffset(60+54*math.cos(rad)-7, 60+54*math.sin(rad)-7)
-            task.wait(0.016)
-        end
-    end)
-    task.spawn(function()
-        while LF and LF.Parent do
-            tw(glow, {BackgroundTransparency=0.6}, 0.8); task.wait(0.8)
-            tw(glow, {BackgroundTransparency=0.88}, 0.8); task.wait(0.8)
-        end
-    end)
-
-    for _, s in ipairs({
-        {0.2,"Authenticating key..."},{0.45,"Loading scripts database..."},
-        {0.65,"Detecting game..."},{0.85,"Building UI..."},{1.0,"Ready!"},
-    }) do
-        tw(barFill, {Size=UDim2.fromScale(s[1],1)}, 0.4); sLbl.Text=s[2]; task.wait(0.5)
-    end
-    task.wait(0.3)
-    tw(LF, {BackgroundTransparency=1}, 0.45); task.wait(0.45)
-    LF:Destroy(); if onDone then onDone() end
+local function makeDot(parent, color, size)
+    size = size or 6
+    local d = mk("Frame", parent, {
+        Size=UDim2.fromOffset(size,size),
+        BackgroundColor3=color or D.accent,
+        ZIndex=parent.ZIndex+1,
+    })
+    rnd(d,size)
+    return d
 end
 
--- ════════════════ KEY SCREEN ════════════════
-local function ShowKeyScreen(onKeyValid)
-    local KF = mk("Frame", ROOT, {Size=UDim2.fromScale(1,1), BackgroundColor3=T.BG, ZIndex=40})
-    grad(KF, Color3.fromRGB(5,5,18), Color3.fromRGB(8,5,25), 135)
-    for _, cfg in ipairs({
-        {UDim2.fromOffset(-100,-100),420,Color3.fromRGB(80,30,160),0.78},
-        {UDim2.new(1,60,1,60),320,Color3.fromRGB(20,70,210),0.78},
-        {UDim2.new(0.5,-170,0.25,-170),340,Color3.fromRGB(100,20,180),0.88},
-    }) do
-        local b=mk("Frame",KF,{Position=cfg[1],Size=UDim2.fromOffset(cfg[2],cfg[2]),
-            BackgroundColor3=cfg[3],BackgroundTransparency=cfg[4],ZIndex=41}); rnd(b,999)
+-- animated underline sweep
+local function sweepLine(parent, color, duration)
+    local line = mk("Frame", parent, {
+        Size=UDim2.fromOffset(0,1),
+        Position=UDim2.new(0,0,1,-1),
+        BackgroundColor3=color or D.accent,
+        ZIndex=parent.ZIndex+1, BorderSizePixel=0,
+    })
+    tw(line, {Size=UDim2.new(1,0,0,1)}, duration or 0.4, Enum.EasingStyle.Quad)
+    return line
+end
+
+if PlayerGui:FindFirstChild("VeloxHubV2") then PlayerGui.VeloxHubV2:Destroy() end
+local ROOT = mk("ScreenGui", PlayerGui, {
+    Name="VeloxHubV2", ResetOnSpawn=false,
+    ZIndexBehavior=Enum.ZIndexBehavior.Sibling, DisplayOrder=100,
+})
+
+-- ═══════════════════════════════════════════════════
+--  KEY SCREEN
+-- ═══════════════════════════════════════════════════
+local function ShowKeyScreen(onDone)
+    local Overlay = mk("Frame", ROOT, {
+        Size=UDim2.fromScale(1,1),
+        BackgroundColor3=Color3.fromRGB(0,0,0),
+        BackgroundTransparency=0.5, ZIndex=40,
+    })
+
+    local Card = mk("Frame", ROOT, {
+        Size=UDim2.fromOffset(380,0),
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BackgroundColor3=D.bg1,
+        ClipsDescendants=true,
+        ZIndex=41,
+    })
+    rnd(Card, 14)
+    brd(Card, D.border, 1)
+
+    -- animated accent line across top
+    local topLine = mk("Frame", Card, {
+        Size=UDim2.fromOffset(0,2),
+        Position=UDim2.fromOffset(0,0),
+        BackgroundColor3=D.accent, ZIndex=42, BorderSizePixel=0,
+    })
+    mk("UIGradient", topLine, {Color=ColorSequence.new{
+        ColorSequenceKeypoint.new(0,D.accent),
+        ColorSequenceKeypoint.new(0.5,D.cyan),
+        ColorSequenceKeypoint.new(1,D.blue),
+    }, Rotation=90})
+
+    local function buildCard()
+        -- logo area
+        local logoArea = mk("Frame", Card, {
+            Size=UDim2.new(1,0,0,72),
+            BackgroundTransparency=1, ZIndex=42,
+        })
+        mk("TextLabel", logoArea, {
+            Size=UDim2.new(1,0,0,36), Position=UDim2.fromOffset(0,16),
+            BackgroundTransparency=1,
+            Text="VELOX", Font=Enum.Font.GothamBold,
+            TextSize=28, TextColor3=D.text0, ZIndex=43,
+        })
+        mk("TextLabel", logoArea, {
+            Size=UDim2.fromOffset(32,16), Position=UDim2.new(0,86,0,22),
+            BackgroundColor3=D.accent, BackgroundTransparency=0,
+            Text=CFG.Version, Font=Enum.Font.GothamBold,
+            TextSize=9, TextColor3=D.white, ZIndex=43,
+        }).Parent = logoArea
+        rnd(logoArea:FindFirstChildOfClass("TextLabel")==nil and logoArea or logoArea:GetChildren()[2],8)
+        mk("TextLabel", logoArea, {
+            Size=UDim2.new(1,0,0,18), Position=UDim2.fromOffset(0,50),
+            BackgroundTransparency=1,
+            Text="Enter your access key to continue",
+            Font=Enum.Font.Gotham, TextSize=12, TextColor3=D.text2, ZIndex=43,
+        })
+
+        -- divider
+        local div=mk("Frame",Card,{Size=UDim2.new(1,0,0,1),Position=UDim2.fromOffset(0,72),
+            BackgroundColor3=D.border,ZIndex=42,BorderSizePixel=0})
+
+        -- input area
+        local inputPad = mk("Frame", Card, {
+            Size=UDim2.new(1,0,0,120),
+            Position=UDim2.fromOffset(0,73),
+            BackgroundTransparency=1, ZIndex=42,
+        })
+        mk("UIPadding",inputPad,{PaddingLeft=UDim.new(0,20),PaddingRight=UDim.new(0,20)})
+
+        local InBg = mk("Frame", inputPad, {
+            Size=UDim2.new(1,0,0,42),
+            Position=UDim2.fromOffset(0,16),
+            BackgroundColor3=D.bg0, ZIndex=43,
+        })
+        rnd(InBg,10); brd(InBg,D.border,1)
+        local KIn = mk("TextBox", InBg, {
+            Size=UDim2.new(1,-16,1,0), Position=UDim2.fromOffset(8,0),
+            BackgroundTransparency=1,
+            PlaceholderText="VELOXHUB-XXXX-XXXX-XXXX",
+            PlaceholderColor3=D.text2, Text="",
+            Font=Enum.Font.GothamBold, TextSize=12, TextColor3=D.text0,
+            ClearTextOnFocus=false, ZIndex=44,
+        })
+        KIn.Focused:Connect(function() brd(InBg,D.accent,1); sweepLine(InBg,D.accent,0.3) end)
+        KIn.FocusLost:Connect(function() brd(InBg,D.border,1) end)
+
+        local ELbl = mk("TextLabel", inputPad, {
+            Size=UDim2.new(1,0,0,16),
+            Position=UDim2.fromOffset(0,64),
+            BackgroundTransparency=1, Text="",
+            Font=Enum.Font.Gotham, TextSize=11, TextColor3=D.red, ZIndex=43,
+        })
+
+        -- button row
+        local btnRow = mk("Frame", inputPad, {
+            Size=UDim2.new(1,0,0,42),
+            Position=UDim2.fromOffset(0,84),
+            BackgroundTransparency=1, ZIndex=43,
+        })
+        -- verify
+        local VB = mk("TextButton", btnRow, {
+            Size=UDim2.new(0.48,0,1,0),
+            BackgroundColor3=D.accent,
+            Text="Verify Key",
+            Font=Enum.Font.GothamBold, TextSize=13,
+            TextColor3=D.white, ZIndex=44, AutoButtonColor=false,
+        })
+        rnd(VB,10); ripple(VB,D.white)
+        VB.MouseEnter:Connect(function() tw(VB,{BackgroundColor3=Color3.fromRGB(100,40,210)},0.15) end)
+        VB.MouseLeave:Connect(function() tw(VB,{BackgroundColor3=D.accent},0.15) end)
+
+        -- get key
+        local WI = mk("TextButton", btnRow, {
+            Size=UDim2.new(0.48,0,1,0),
+            Position=UDim2.new(0.52,0,0,0),
+            BackgroundColor3=D.bg0,
+            Text="Get Key",
+            Font=Enum.Font.GothamBold, TextSize=13,
+            TextColor3=D.text1, ZIndex=44, AutoButtonColor=false,
+        })
+        rnd(WI,10); brd(WI,D.border)
+        WI.MouseEnter:Connect(function() tw(WI,{BackgroundColor3=D.bg2h},0.15) end)
+        WI.MouseLeave:Connect(function() tw(WI,{BackgroundColor3=D.bg0},0.15) end)
+        WI.MouseButton1Click:Connect(function() pcall(function() setclipboard(CFG.WorkInkURL) end) end)
+
+        -- free continue
+        local FB = mk("Frame", Card, {
+            Size=UDim2.new(1,0,0,42),
+            Position=UDim2.fromOffset(0,193),
+            BackgroundColor3=D.bg0, ZIndex=42,
+        })
+        brd(FB,D.border,0)
+        mk("Frame",FB,{Size=UDim2.new(1,0,0,1),Position=UDim2.fromOffset(0,0),
+            BackgroundColor3=D.border,ZIndex=42,BorderSizePixel=0})
+        local FBtn = mk("TextButton", FB, {
+            Size=UDim2.fromScale(1,1),
+            BackgroundTransparency=1,
+            Text="Continue without key  —  limited access",
+            Font=Enum.Font.Gotham, TextSize=11, TextColor3=D.text2,
+            ZIndex=43, AutoButtonColor=false,
+        })
+        FBtn.MouseEnter:Connect(function() tw(FBtn,{TextColor3=D.text1},0.15) end)
+        FBtn.MouseLeave:Connect(function() tw(FBtn,{TextColor3=D.text2},0.15) end)
+
+        return KIn, ELbl, VB, FBtn, InBg
     end
 
-    local Card = mk("Frame", KF, {Size=UDim2.fromOffset(430,400),
-        Position=UDim2.fromScale(0.5,0.6), AnchorPoint=Vector2.new(0.5,0.5),
-        BackgroundColor3=Color3.fromRGB(12,12,32), BackgroundTransparency=1, ZIndex=42})
-    rnd(Card, 18)
-    local gs = mk("UIStroke", Card, {Color=T.Accent, Thickness=2, ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-    task.spawn(function()
-        local cols={T.Accent,T.Cyan,T.Blue,T.Pink,T.Accent}; local i=1
-        while Card and Card.Parent do tw(gs,{Color=cols[i]},1.5); i=(i%#cols)+1; task.wait(1.5) end
-    end)
+    local KIn, ELbl, VB, FBtn, InBg = buildCard()
 
-    local Hd = mk("Frame", Card, {Size=UDim2.new(1,0,0,88), BackgroundColor3=T.Accent, ZIndex=43})
-    rnd(Hd, 16)
-    grad(Hd, Color3.fromRGB(100,35,230), Color3.fromRGB(40,100,230), 90)
-    mk("Frame", Hd, {Size=UDim2.new(1,0,0,16), Position=UDim2.new(0,0,1,-16),
-        BackgroundColor3=Color3.fromRGB(12,12,32), ZIndex=43})
-    mk("TextLabel", Hd, {Size=UDim2.new(1,0,0,46), Position=UDim2.fromOffset(0,8),
-        BackgroundTransparency=1, Text="⚡ VeloxHub",
-        Font=Enum.Font.GothamBold, TextSize=28, TextColor3=T.White, ZIndex=44})
-    mk("TextLabel", Hd, {Size=UDim2.new(1,0,0,22), Position=UDim2.fromOffset(0,52),
-        BackgroundTransparency=1, Text="Enter your key to unlock all scripts",
-        Font=Enum.Font.Gotham, TextSize=13, TextColor3=Color3.fromRGB(210,210,255), ZIndex=44})
-
-    local InBg = mk("Frame", Card, {Size=UDim2.new(1,-40,0,46), Position=UDim2.fromOffset(20,106),
-        BackgroundColor3=Color3.fromRGB(8,8,22), ZIndex=43})
-    rnd(InBg, 10); brd(InBg, T.Border)
-    local KIn = mk("TextBox", InBg, {Size=UDim2.new(1,-16,1,0), Position=UDim2.fromOffset(8,0),
-        BackgroundTransparency=1, PlaceholderText="VELOXHUB-XXXX-XXXX-XXXX",
-        PlaceholderColor3=T.Muted, Text="", Font=Enum.Font.GothamBold,
-        TextSize=13, TextColor3=T.Text, ClearTextOnFocus=false, ZIndex=44})
-    local ELbl = mk("TextLabel", Card, {Size=UDim2.new(1,-40,0,20), Position=UDim2.fromOffset(20,158),
-        BackgroundTransparency=1, Text="", Font=Enum.Font.Gotham,
-        TextSize=12, TextColor3=Color3.fromRGB(239,68,68), ZIndex=43})
-
-    local WI = mk("TextButton", Card, {Size=UDim2.new(1,-40,0,50), Position=UDim2.fromOffset(20,186),
-        BackgroundColor3=Color3.fromRGB(100,35,220), Text="", ZIndex=43, AutoButtonColor=false})
-    rnd(WI, 12); grad(WI, Color3.fromRGB(120,40,245), Color3.fromRGB(80,25,185), 90)
-    mk("TextLabel", WI, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1,
-        Text="🔑  Get Key - work.ink", Font=Enum.Font.GothamBold,
-        TextSize=16, TextColor3=T.White, ZIndex=44})
-    ripple(WI, T.White)
-    WI.MouseButton1Click:Connect(function() pcall(function() setclipboard(CFG.WorkInkURL) end) end)
-
-    local VB = mk("TextButton", Card, {Size=UDim2.new(1,-40,0,46), Position=UDim2.fromOffset(20,248),
-        BackgroundColor3=T.Accent, Text="", ZIndex=43, AutoButtonColor=false})
-    rnd(VB, 12); grad(VB, T.Accent, T.Blue, 90)
-    mk("TextLabel", VB, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1,
-        Text="Verify Key", Font=Enum.Font.GothamBold, TextSize=15, TextColor3=T.White, ZIndex=44})
-    ripple(VB, T.White)
-
-    local FB = mk("TextButton", Card, {Size=UDim2.new(1,-40,0,36), Position=UDim2.fromOffset(20,306),
-        BackgroundTransparency=1, BorderSizePixel=0, Text="Continue Free (Limited Scripts)",
-        Font=Enum.Font.Gotham, TextSize=13, TextColor3=T.Muted, ZIndex=43, AutoButtonColor=false})
-    FB.MouseEnter:Connect(function() tw(FB,{TextColor3=T.Sub},0.15) end)
-    FB.MouseLeave:Connect(function() tw(FB,{TextColor3=T.Muted},0.15) end)
-    mk("TextLabel", Card, {Size=UDim2.new(1,0,0,20), Position=UDim2.fromOffset(0,364),
-        BackgroundTransparency=1, Text="VeloxHub "..CFG.Version.." - veloxscripthub.github.io",
-        Font=Enum.Font.Gotham, TextSize=11, TextColor3=T.Muted, ZIndex=43})
-
-    sp(Card, {Position=UDim2.fromScale(0.5,0.5), BackgroundTransparency=0}, 0.5)
+    -- spring open card
+    sp(Card, {Size=UDim2.fromOffset(380,235)}, 0.5)
+    tw(topLine, {Size=UDim2.new(1,0,0,2)}, 0.6)
 
     local function tryKey(key, free)
         if free then
-            tw(KF,{BackgroundTransparency=1},0.4); task.wait(0.4); KF:Destroy(); onKeyValid(false); return
+            tw(Overlay,{BackgroundTransparency=1},0.3)
+            sp(Card,{Size=UDim2.fromOffset(0,0)},0.3)
+            task.wait(0.3); Overlay:Destroy(); Card:Destroy(); onDone(false); return
         end
         key = key:match("^%s*(.-)%s*$")
-        ELbl.Text="Checking..."; ELbl.TextColor3=T.Sub
+        ELbl.Text = "Checking key..."; ELbl.TextColor3 = D.text2
         task.spawn(function()
-            local ok,res=pcall(function() return game:HttpGet(CFG.KeysURL,true) end)
-            local valid=false
+            local ok,res = pcall(function() return game:HttpGet(CFG.KeysURL,true) end)
+            local valid = false
             if ok and res then
                 for line in res:gmatch("[^\n]+") do
-                    if line:match("^%s*(.-)%s*$")==key then valid=true; break end
+                    if line:match("^%s*(.-)%s*$") == key then valid=true; break end
                 end
             end
             if valid then
                 pcall(function() writefile(CFG.KeyFile,key) end)
-                ELbl.Text="Key accepted!"; ELbl.TextColor3=T.Green
-                task.wait(0.6); tw(KF,{BackgroundTransparency=1},0.4); task.wait(0.4); KF:Destroy(); onKeyValid(true)
+                ELbl.Text = "Access granted"; ELbl.TextColor3 = D.green
+                task.wait(0.5)
+                tw(Overlay,{BackgroundTransparency=1},0.3)
+                sp(Card,{Size=UDim2.fromOffset(0,0)},0.3)
+                task.wait(0.3); Overlay:Destroy(); Card:Destroy(); onDone(true)
             else
-                ELbl.Text="Invalid key. Get one at work.ink"; ELbl.TextColor3=Color3.fromRGB(239,68,68)
-                tw(InBg,{BackgroundColor3=Color3.fromRGB(40,10,10)},0.2)
-                task.wait(0.3); tw(InBg,{BackgroundColor3=Color3.fromRGB(8,8,22)},0.3)
+                ELbl.Text = "Invalid key — get one at work.ink"; ELbl.TextColor3 = D.red
+                tw(InBg,{BackgroundColor3=Color3.fromRGB(40,10,10)},0.15)
+                task.wait(0.3); tw(InBg,{BackgroundColor3=D.bg0},0.3)
             end
         end)
     end
     VB.MouseButton1Click:Connect(function() tryKey(KIn.Text,false) end)
-    FB.MouseButton1Click:Connect(function() tryKey("",true) end)
+    FBtn.MouseButton1Click:Connect(function() tryKey("",true) end)
 end
 
--- ════════════════ MAIN HUB ════════════════
-local function ShowMainHub(hasKey)
-    local Shadow = mk("Frame", ROOT, {Size=UDim2.fromOffset(820,520),
-        Position=UDim2.fromScale(0.5,0.5), AnchorPoint=Vector2.new(0.5,0.5),
-        BackgroundColor3=T.Accent, BackgroundTransparency=0.82, ZIndex=9})
-    rnd(Shadow, 20)
-    local Win = mk("Frame", ROOT, {Size=UDim2.fromOffset(800,500),
-        Position=UDim2.fromScale(0.5,0.5), AnchorPoint=Vector2.new(0.5,0.5),
-        BackgroundColor3=T.BG, ZIndex=10})
-    rnd(Win, 14); brd(Win, T.Border)
-    grad(Win, Color3.fromRGB(5,5,18), Color3.fromRGB(8,6,24), 135)
-    Win.Size=UDim2.fromOffset(0,0); Shadow.Size=UDim2.fromOffset(0,0)
+-- ═══════════════════════════════════════════════════
+--  GAME UI
+-- ═══════════════════════════════════════════════════
+local function ShowGameUI(g, hasKey)
+    local catColor = CAT_DOT[g.category] or D.accent
+    local scriptH  = 80
+    local bodyH    = #g.scripts * (scriptH + 8) + 16
+    local totalH   = 56 + bodyH
+
+    -- container
+    local Win = mk("Frame", ROOT, {
+        Size=UDim2.fromOffset(360,0),
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BackgroundColor3=D.bg1,
+        ClipsDescendants=false,
+        ZIndex=10,
+    })
+    rnd(Win,14); brd(Win,D.border,1)
+
+    -- ambient glow behind window
+    local glow = mk("Frame", ROOT, {
+        Size=UDim2.fromOffset(400,totalH+40),
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BackgroundColor3=catColor,
+        BackgroundTransparency=0.9, ZIndex=9,
+    })
+    rnd(glow,24)
+
+    -- top accent stripe
+    local stripe = mk("Frame", Win, {
+        Size=UDim2.fromOffset(0,2),
+        Position=UDim2.fromOffset(0,0),
+        BackgroundColor3=catColor, ZIndex=11, BorderSizePixel=0,
+    })
+    local stripeGrad = mk("UIGradient", stripe, {
+        Color=ColorSequence.new{
+            ColorSequenceKeypoint.new(0,catColor),
+            ColorSequenceKeypoint.new(1,catColor:Lerp(D.white,0.3)),
+        }, Rotation=90,
+    })
+
+    -- spring open
     task.wait(0.05)
-    sp(Win,{Size=UDim2.fromOffset(800,500)},0.5); sp(Shadow,{Size=UDim2.fromOffset(820,520)},0.5)
+    sp(Win, {Size=UDim2.fromOffset(360,totalH)}, 0.5)
+    sp(glow, {Size=UDim2.fromOffset(400,totalH+40)}, 0.5)
+    tw(stripe, {Size=UDim2.new(1,0,0,2)}, 0.6)
 
-    -- Header
-    local Hdr = mk("Frame", Win, {Size=UDim2.new(1,0,0,44), BackgroundColor3=Color3.fromRGB(8,8,24), ZIndex=11})
-    rnd(Hdr, 14)
-    mk("Frame", Hdr, {Size=UDim2.new(1,0,0,14), Position=UDim2.new(0,0,1,-14),
-        BackgroundColor3=Color3.fromRGB(8,8,24), ZIndex=11})
-    brd(Hdr, T.Border)
-    mk("TextLabel", Hdr, {Size=UDim2.fromOffset(150,44), Position=UDim2.fromOffset(14,0),
-        BackgroundTransparency=1, Text="⚡ VeloxHub",
-        Font=Enum.Font.GothamBold, TextSize=18, TextColor3=T.Text,
-        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12})
-    local ver=mk("TextLabel", Hdr, {Size=UDim2.fromOffset(34,18), Position=UDim2.fromOffset(154,13),
-        BackgroundColor3=Color3.fromRGB(60,20,140), Text=CFG.Version,
-        Font=Enum.Font.GothamBold, TextSize=10, TextColor3=T.White, ZIndex=12})
-    rnd(ver, 9)
-
-    if detectedGame then
-        local cc=CAT_COLOR[detectedGame.category] or T.Accent
-        local db=mk("TextLabel", Hdr, {Size=UDim2.fromOffset(210,24), Position=UDim2.fromOffset(200,10),
-            BackgroundColor3=cc, BackgroundTransparency=0.35,
-            Text="  Playing: "..detectedGame.name,
-            Font=Enum.Font.GothamBold, TextSize=12, TextColor3=T.White,
-            TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12})
-        rnd(db, 12)
-    end
-
-    local SrBg=mk("Frame", Hdr, {Size=UDim2.fromOffset(190,28), Position=UDim2.new(1,-300,0.5,-14),
-        BackgroundColor3=Color3.fromRGB(14,14,36), ZIndex=12})
-    rnd(SrBg, 8); brd(SrBg, T.Border)
-    mk("TextLabel", SrBg, {Size=UDim2.fromOffset(24,28), Position=UDim2.fromOffset(4,0),
-        BackgroundTransparency=1, Text="🔍", Font=Enum.Font.Gotham, TextSize=12, TextColor3=T.Muted, ZIndex=13})
-    local SrBox=mk("TextBox", SrBg, {Size=UDim2.new(1,-30,1,0), Position=UDim2.fromOffset(28,0),
-        BackgroundTransparency=1, PlaceholderText="Search games...",
-        PlaceholderColor3=T.Muted, Text="", Font=Enum.Font.Gotham,
-        TextSize=13, TextColor3=T.Text, ClearTextOnFocus=false, ZIndex=13})
-
-    local MinBtn=mk("TextButton", Hdr, {Size=UDim2.fromOffset(14,14), Position=UDim2.new(1,-58,0.5,-7),
-        BackgroundColor3=Color3.fromRGB(245,158,11), Text="", ZIndex=12, AutoButtonColor=false})
-    rnd(MinBtn, 7)
-    local ClsBtn=mk("TextButton", Hdr, {Size=UDim2.fromOffset(14,14), Position=UDim2.new(1,-36,0.5,-7),
-        BackgroundColor3=Color3.fromRGB(239,68,68), Text="", ZIndex=12, AutoButtonColor=false})
-    rnd(ClsBtn, 7)
-    ClsBtn.MouseButton1Click:Connect(function()
-        sp(Win,{Size=UDim2.fromOffset(0,0)},0.3); sp(Shadow,{Size=UDim2.fromOffset(0,0)},0.3)
-        task.delay(0.35,function() ROOT:Destroy() end)
-    end)
-    local minimized=false
-    MinBtn.MouseButton1Click:Connect(function()
-        minimized=not minimized
-        if minimized then
-            tw(Win,{Size=UDim2.fromOffset(800,44)},0.3); tw(Shadow,{Size=UDim2.fromOffset(820,52)},0.3)
-        else
-            sp(Win,{Size=UDim2.fromOffset(800,500)},0.4); sp(Shadow,{Size=UDim2.fromOffset(820,520)},0.4)
+    -- pulse glow
+    task.spawn(function()
+        while Win and Win.Parent do
+            tw(glow,{BackgroundTransparency=0.88},1); task.wait(1)
+            tw(glow,{BackgroundTransparency=0.94},1); task.wait(1)
         end
     end)
 
-    local dragging,ds,sp0
+    -- Header
+    local Hdr = mk("Frame", Win, {
+        Size=UDim2.new(1,0,0,56),
+        BackgroundColor3=D.bg1, ZIndex=11,
+    })
+    rnd(Hdr,14)
+    mk("Frame",Hdr,{Size=UDim2.new(1,0,0,14),Position=UDim2.new(0,0,1,-14),
+        BackgroundColor3=D.bg1,ZIndex=11})
+    mk("Frame",Hdr,{Size=UDim2.new(1,0,0,1),Position=UDim2.new(0,0,1,-1),
+        BackgroundColor3=D.border,ZIndex=11,BorderSizePixel=0})
+
+    -- category dot
+    local dot = mk("Frame", Hdr, {
+        Size=UDim2.fromOffset(8,8),
+        Position=UDim2.fromOffset(16,24),
+        BackgroundColor3=catColor, ZIndex=12,
+    })
+    rnd(dot,4)
+
+    -- game name
+    local nameL = mk("TextLabel", Hdr, {
+        Size=UDim2.new(1,-120,0,24),
+        Position=UDim2.fromOffset(32,16),
+        BackgroundTransparency=1,
+        Text=g.name, Font=Enum.Font.GothamBold,
+        TextSize=15, TextColor3=D.text0,
+        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=12,
+    })
+    -- category pill
+    local catPill = mk("TextLabel", Hdr, {
+        Size=UDim2.fromOffset(0,16),
+        Position=UDim2.fromOffset(32,38),
+        BackgroundColor3=catColor,
+        BackgroundTransparency=0.75,
+        Text="  "..g.category.."  ",
+        Font=Enum.Font.GothamBold, TextSize=10,
+        TextColor3=catColor, ZIndex=12,
+        AutomaticSize=Enum.AutomaticSize.X,
+    })
+    rnd(catPill,8)
+
+    -- RShift label
+    mk("TextLabel", Hdr, {
+        Size=UDim2.fromOffset(100,16),
+        Position=UDim2.new(1,-112,0,20),
+        BackgroundTransparency=1,
+        Text="RShift to toggle",
+        Font=Enum.Font.Gotham, TextSize=10,
+        TextColor3=D.text2,
+        TextXAlignment=Enum.TextXAlignment.Right, ZIndex=12,
+    })
+
+    -- close
+    local cls = mk("TextButton", Hdr, {
+        Size=UDim2.fromOffset(18,18),
+        Position=UDim2.new(1,-24,0.5,-9),
+        BackgroundColor3=D.bg0,
+        Text="", ZIndex=12, AutoButtonColor=false,
+    })
+    rnd(cls,9); brd(cls,D.border)
+    local clsLine1 = mk("Frame",cls,{Size=UDim2.fromOffset(10,1.5),Position=UDim2.fromOffset(4,8),
+        BackgroundColor3=D.text2,Rotation=45,ZIndex=13,BorderSizePixel=0})
+    local clsLine2 = mk("Frame",cls,{Size=UDim2.fromOffset(10,1.5),Position=UDim2.fromOffset(4,8),
+        BackgroundColor3=D.text2,Rotation=-45,ZIndex=13,BorderSizePixel=0})
+    cls.MouseEnter:Connect(function()
+        tw(clsLine1,{BackgroundColor3=D.red},0.15)
+        tw(clsLine2,{BackgroundColor3=D.red},0.15)
+        tw(cls,{BackgroundColor3=Color3.fromRGB(50,15,15)},0.15)
+    end)
+    cls.MouseLeave:Connect(function()
+        tw(clsLine1,{BackgroundColor3=D.text2},0.15)
+        tw(clsLine2,{BackgroundColor3=D.text2},0.15)
+        tw(cls,{BackgroundColor3=D.bg0},0.15)
+    end)
+    cls.MouseButton1Click:Connect(function()
+        sp(Win,{Size=UDim2.fromOffset(360,0)},0.3)
+        sp(glow,{Size=UDim2.fromOffset(0,0)},0.3)
+        task.delay(0.35,function() Win:Destroy(); glow:Destroy() end)
+    end)
+
+    -- Drag
+    local drag,ds,sp0
     Hdr.InputBegan:Connect(function(inp)
-        if inp.UserInputType==Enum.UserInputType.MouseButton1 then dragging=true; ds=inp.Position; sp0=Win.Position end
+        if inp.UserInputType==Enum.UserInputType.MouseButton1 then
+            drag=true; ds=inp.Position; sp0=Win.Position end
     end)
     UserInputService.InputChanged:Connect(function(inp)
-        if dragging and inp.UserInputType==Enum.UserInputType.MouseMovement then
+        if drag and inp.UserInputType==Enum.UserInputType.MouseMovement then
             local d=inp.Position-ds
-            Win.Position=UDim2.new(sp0.X.Scale,sp0.X.Offset+d.X,sp0.Y.Scale,sp0.Y.Offset+d.Y)
-            Shadow.Position=UDim2.new(sp0.X.Scale,sp0.X.Offset+d.X,sp0.Y.Scale,sp0.Y.Offset+d.Y)
+            Win.Position =UDim2.new(sp0.X.Scale,sp0.X.Offset+d.X,sp0.Y.Scale,sp0.Y.Offset+d.Y)
+            glow.Position=UDim2.new(sp0.X.Scale,sp0.X.Offset+d.X,sp0.Y.Scale,sp0.Y.Offset+d.Y)
         end
     end)
     UserInputService.InputEnded:Connect(function(inp)
-        if inp.UserInputType==Enum.UserInputType.MouseButton1 then dragging=false end
+        if inp.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end
     end)
 
-    local Body=mk("Frame", Win, {Size=UDim2.new(1,0,1,-44), Position=UDim2.fromOffset(0,44),
-        BackgroundTransparency=1, ZIndex=11})
+    -- Scripts list
+    local body = mk("Frame", Win, {
+        Size=UDim2.new(1,0,0,bodyH),
+        Position=UDim2.fromOffset(0,56),
+        BackgroundTransparency=1, ZIndex=11,
+    })
+    mk("UIListLayout",body,{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder})
+    mk("UIPadding",body,{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),
+        PaddingTop=UDim.new(0,10),PaddingBottom=UDim.new(0,6)})
 
-    -- Sidebar
-    local SB=mk("Frame", Body, {Size=UDim2.fromOffset(54,456), BackgroundColor3=Color3.fromRGB(8,8,24), ZIndex=12})
-    mk("Frame", SB, {Size=UDim2.new(0,1,1,0), Position=UDim2.new(1,-1,0,0), BackgroundColor3=T.Border, ZIndex=12})
+    for i, scr in ipairs(g.scripts) do
+        local locked = scr.key and not hasKey
 
-    local tabs={"🎮","⚙️","ℹ️"}
-    local tabBtns={}; local tabPages={}
-    for i,icon in ipairs(tabs) do
-        local btn=mk("TextButton", SB, {Size=UDim2.new(1,0,0,52), Position=UDim2.fromOffset(0,(i-1)*52+8),
-            BackgroundTransparency=1, Text="", ZIndex=13, AutoButtonColor=false})
-        local lbl2=mk("TextLabel", btn, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1,
-            Text=icon, Font=Enum.Font.GothamBold, TextSize=20,
-            TextColor3=i==1 and T.Accent or T.Muted, ZIndex=14})
-        local ind=mk("Frame", btn, {Size=UDim2.fromOffset(3,26), Position=UDim2.new(0,0,0.5,-13),
-            BackgroundColor3=T.Accent, BackgroundTransparency=i==1 and 0 or 1, ZIndex=14})
-        rnd(ind, 2)
-        tabBtns[i]={btn=btn,lbl=lbl2,ind=ind}
-    end
+        local SC = mk("Frame", body, {
+            LayoutOrder=i,
+            Size=UDim2.new(1,0,0,scriptH),
+            BackgroundColor3=D.bg2,
+            BackgroundTransparency=1,
+            ZIndex=12,
+        })
+        rnd(SC,10); brd(SC,D.border,1)
 
-    local Content=mk("Frame", Body, {Size=UDim2.new(1,-54,1,0), Position=UDim2.fromOffset(54,0),
-        BackgroundTransparency=1, ZIndex=12})
-
-    -- Scripts page
-    local ScPage=mk("Frame", Content, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, ZIndex=12, Visible=true})
-    tabPages[1]=ScPage
-
-    local GLP=mk("Frame", ScPage, {Size=UDim2.fromOffset(230,456), BackgroundColor3=Color3.fromRGB(8,8,24), ZIndex=13})
-    mk("Frame", GLP, {Size=UDim2.new(0,1,1,0), Position=UDim2.new(1,-1,0,0), BackgroundColor3=T.Border, ZIndex=13})
-    local glt=mk("TextLabel", GLP, {Size=UDim2.new(1,0,0,36), BackgroundTransparency=1,
-        Text="GAMES", Font=Enum.Font.GothamBold, TextSize=11, TextColor3=T.Muted,
-        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14})
-    mk("UIPadding", glt, {PaddingLeft=UDim.new(0,14), PaddingTop=UDim.new(0,13)})
-    local GScroll=mk("ScrollingFrame", GLP, {Size=UDim2.new(1,0,1,-36), Position=UDim2.fromOffset(0,36),
-        BackgroundTransparency=1, ScrollBarThickness=3, ScrollBarImageColor3=T.Border,
-        CanvasSize=UDim2.fromScale(0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y, ZIndex=14})
-    mk("UIListLayout", GScroll, {Padding=UDim.new(0,2), SortOrder=Enum.SortOrder.LayoutOrder})
-    mk("UIPadding", GScroll, {PaddingLeft=UDim.new(0,6), PaddingRight=UDim.new(0,6), PaddingTop=UDim.new(0,4)})
-
-    local DP=mk("Frame", ScPage, {Size=UDim2.new(1,-230,1,0), Position=UDim2.fromOffset(230,0),
-        BackgroundTransparency=1, ZIndex=13})
-    local DH=mk("Frame", DP, {Size=UDim2.new(1,0,0,80), BackgroundColor3=Color3.fromRGB(10,10,28), ZIndex=14})
-    local DIcon=mk("TextLabel", DH, {Size=UDim2.fromOffset(50,50), Position=UDim2.fromOffset(16,15),
-        BackgroundTransparency=1, Text="🎮", Font=Enum.Font.GothamBold, TextSize=32, ZIndex=15})
-    local DName=mk("TextLabel", DH, {Size=UDim2.new(1,-80,0,30), Position=UDim2.fromOffset(72,16),
-        BackgroundTransparency=1, Text="Select a game",
-        Font=Enum.Font.GothamBold, TextSize=20, TextColor3=T.Text,
-        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=15})
-    local DCat=mk("TextLabel", DH, {Size=UDim2.fromOffset(90,20), Position=UDim2.fromOffset(72,50),
-        BackgroundColor3=T.Accent, BackgroundTransparency=0.3, Text="Category",
-        Font=Enum.Font.GothamBold, TextSize=11, TextColor3=T.White, ZIndex=15})
-    rnd(DCat, 10)
-
-    local bannerOff=80
-    if detectedGame then
-        local cc=CAT_COLOR[detectedGame.category] or T.Accent
-        local banner=mk("Frame", DP, {Size=UDim2.new(1,0,0,36), Position=UDim2.fromOffset(0,80),
-            BackgroundColor3=cc, BackgroundTransparency=0.5, ZIndex=14})
-        mk("TextLabel", banner, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1,
-            Text="  You are playing: "..detectedGame.name.." - Scripts loaded!",
-            Font=Enum.Font.GothamBold, TextSize=13, TextColor3=T.White,
-            TextXAlignment=Enum.TextXAlignment.Left, ZIndex=15})
-        bannerOff=116
-    end
-
-    local SS=mk("ScrollingFrame", DP, {Size=UDim2.new(1,0,1,-bannerOff), Position=UDim2.fromOffset(0,bannerOff),
-        BackgroundTransparency=1, ScrollBarThickness=3, ScrollBarImageColor3=T.Border,
-        CanvasSize=UDim2.fromScale(0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y, ZIndex=14})
-    mk("UIListLayout", SS, {Padding=UDim.new(0,8), SortOrder=Enum.SortOrder.LayoutOrder})
-    mk("UIPadding", SS, {PaddingLeft=UDim.new(0,14), PaddingRight=UDim.new(0,14),
-        PaddingTop=UDim.new(0,10), PaddingBottom=UDim.new(0,10)})
-
-    local function loadDetail(g)
-        DIcon.Text=g.icon; DName.Text=g.name
-        DCat.Text="  "..g.category; DCat.BackgroundColor3=CAT_COLOR[g.category] or T.Accent
-        for _,c in pairs(SS:GetChildren()) do
-            if not c:IsA("UIListLayout") and not c:IsA("UIPadding") then c:Destroy() end
-        end
-        for _, scr in ipairs(g.scripts) do
-            local locked=scr.key and not hasKey
-            local cc=CAT_COLOR[g.category] or T.Accent
-            local SC=mk("Frame", SS, {Size=UDim2.new(1,0,0,82), BackgroundColor3=T.Card, ZIndex=15})
-            rnd(SC, 10); brd(SC, T.Border)
-            local ab=mk("Frame", SC, {Size=UDim2.fromOffset(4,54), Position=UDim2.fromOffset(0,14),
-                BackgroundColor3=cc, ZIndex=16}); rnd(ab, 2)
-            mk("TextLabel", SC, {Size=UDim2.new(1,-120,0,24), Position=UDim2.fromOffset(16,10),
-                BackgroundTransparency=1, Text=scr.name..(locked and "  🔒" or ""),
-                Font=Enum.Font.GothamBold, TextSize=14,
-                TextColor3=locked and T.Muted or T.Text,
-                TextXAlignment=Enum.TextXAlignment.Left, ZIndex=16})
-            mk("TextLabel", SC, {Size=UDim2.new(1,-120,0,36), Position=UDim2.fromOffset(16,36),
-                BackgroundTransparency=1, Text=scr.desc,
-                Font=Enum.Font.Gotham, TextSize=12, TextColor3=T.Sub,
-                TextXAlignment=Enum.TextXAlignment.Left, TextWrapped=true, ZIndex=16})
-            if locked then
-                local kb=mk("TextLabel", SC, {Size=UDim2.fromOffset(104,32), Position=UDim2.new(1,-112,0.5,-16),
-                    BackgroundColor3=Color3.fromRGB(40,20,20), Text="KEY REQUIRED",
-                    Font=Enum.Font.GothamBold, TextSize=10, TextColor3=Color3.fromRGB(239,68,68), ZIndex=16})
-                rnd(kb, 8); brd(kb, Color3.fromRGB(100,30,30))
-            else
-                local EB=mk("TextButton", SC, {Size=UDim2.fromOffset(90,32), Position=UDim2.new(1,-100,0.5,-16),
-                    BackgroundColor3=cc, Text="Execute", Font=Enum.Font.GothamBold,
-                    TextSize=13, TextColor3=T.White, ZIndex=16, AutoButtonColor=false})
-                rnd(EB, 8); ripple(EB, T.White)
-                local code=scr.code
-                EB.MouseEnter:Connect(function() tw(EB,{BackgroundTransparency=0.25},0.15) end)
-                EB.MouseLeave:Connect(function() tw(EB,{BackgroundTransparency=0},0.15) end)
-                EB.MouseButton1Click:Connect(function() execCode(code) end)
-            end
-            SC.MouseEnter:Connect(function() tw(SC,{BackgroundColor3=T.CardHov},0.15) end)
-            SC.MouseLeave:Connect(function() tw(SC,{BackgroundColor3=T.Card},0.15) end)
-        end
-    end
-
-    local function buildGameList(filter)
-        for _,c in pairs(GScroll:GetChildren()) do
-            if not c:IsA("UIListLayout") and not c:IsA("UIPadding") then c:Destroy() end
-        end
-        for order,g in ipairs(GAMES) do
-            if filter and filter~="" and not g.name:lower():find(filter:lower()) then continue end
-            local cc=CAT_COLOR[g.category] or T.Accent
-            local detected=detectedGame and g.name==detectedGame.name
-            local GC=mk("TextButton", GScroll, {LayoutOrder=order, Size=UDim2.new(1,0,0,58),
-                BackgroundColor3=detected and Color3.fromRGB(20,16,46) or T.Card,
-                Text="", ZIndex=15, AutoButtonColor=false})
-            rnd(GC, 8)
-            if detected then brd(GC, cc, 1.5) end
-            local bar=mk("Frame", GC, {Size=UDim2.fromOffset(3,38), Position=UDim2.fromOffset(0,10),
-                BackgroundColor3=cc, ZIndex=16}); rnd(bar, 2)
-            mk("TextLabel", GC, {Size=UDim2.fromOffset(28,28), Position=UDim2.fromOffset(10,15),
-                BackgroundTransparency=1, Text=g.icon, Font=Enum.Font.GothamBold, TextSize=18, ZIndex=16})
-            mk("TextLabel", GC, {Size=UDim2.new(1,-50,0,20), Position=UDim2.fromOffset(44,8),
-                BackgroundTransparency=1, Text=g.name..(detected and " ▶" or ""),
-                Font=Enum.Font.GothamBold, TextSize=13,
-                TextColor3=detected and T.White or T.Text,
-                TextXAlignment=Enum.TextXAlignment.Left, ZIndex=16})
-            mk("TextLabel", GC, {Size=UDim2.new(1,-50,0,16), Position=UDim2.fromOffset(44,30),
-                BackgroundTransparency=1,
-                Text=g.category.." - "..(#g.scripts).." script"..(#g.scripts==1 and "" or "s"),
-                Font=Enum.Font.Gotham, TextSize=11, TextColor3=cc,
-                TextXAlignment=Enum.TextXAlignment.Left, ZIndex=16})
-            local bg0=detected and Color3.fromRGB(20,16,46) or T.Card
-            GC.MouseEnter:Connect(function() tw(GC,{BackgroundColor3=T.CardHov},0.15) end)
-            GC.MouseLeave:Connect(function() tw(GC,{BackgroundColor3=bg0},0.15) end)
-            GC.MouseButton1Click:Connect(function() loadDetail(g) end)
-        end
-    end
-
-    buildGameList()
-    SrBox:GetPropertyChangedSignal("Text"):Connect(function() buildGameList(SrBox.Text) end)
-    if detectedGame then loadDetail(detectedGame) elseif GAMES[1] then loadDetail(GAMES[1]) end
-
-    -- Settings page
-    local StPage=mk("Frame", Content, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, ZIndex=12, Visible=false})
-    tabPages[2]=StPage
-    mk("TextLabel", StPage, {Size=UDim2.new(1,0,0,50), Position=UDim2.fromOffset(20,20),
-        BackgroundTransparency=1, Text="Settings",
-        Font=Enum.Font.GothamBold, TextSize=24, TextColor3=T.Text,
-        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13})
-    for i,def in ipairs({
-        {"RightShift Toggle","Press RightShift to show/hide hub",true},
-        {"Auto-Execute on Join","Run detected game scripts automatically",false},
-        {"Notifications","Show script execution toast notifications",true},
-    }) do
-        local row=mk("Frame", StPage, {Size=UDim2.new(1,-40,0,56), Position=UDim2.fromOffset(20,60+(i-1)*66),
-            BackgroundColor3=T.Card, ZIndex=13}); rnd(row,10); brd(row,T.Border)
-        mk("TextLabel", row, {Size=UDim2.new(1,-80,0,24), Position=UDim2.fromOffset(14,8),
-            BackgroundTransparency=1, Text=def[1], Font=Enum.Font.GothamBold,
-            TextSize=14, TextColor3=T.Text, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14})
-        mk("TextLabel", row, {Size=UDim2.new(1,-80,0,20), Position=UDim2.fromOffset(14,30),
-            BackgroundTransparency=1, Text=def[2], Font=Enum.Font.Gotham,
-            TextSize=12, TextColor3=T.Sub, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14})
-        local val=def[3]
-        local tBg=mk("Frame", row, {Size=UDim2.fromOffset(44,24), Position=UDim2.new(1,-58,0.5,-12),
-            BackgroundColor3=val and T.Accent or T.Border, ZIndex=14}); rnd(tBg,12)
-        local tK=mk("Frame", tBg, {Size=UDim2.fromOffset(18,18), Position=UDim2.fromOffset(val and 23 or 3,3),
-            BackgroundColor3=T.White, ZIndex=15}); rnd(tK,9)
-        local tBtn=mk("TextButton", row, {Size=UDim2.fromOffset(44,24), Position=UDim2.new(1,-58,0.5,-12),
-            BackgroundTransparency=1, Text="", ZIndex=15})
-        tBtn.MouseButton1Click:Connect(function()
-            val=not val
-            tw(tBg,{BackgroundColor3=val and T.Accent or T.Border},0.2)
-            tw(tK,{Position=UDim2.fromOffset(val and 23 or 3,3)},0.2)
+        -- stagger entrance
+        SC.Position = UDim2.fromOffset(20,0)
+        task.delay(i*0.07, function()
+            tw(SC,{BackgroundTransparency=0},0.25)
+            tw(SC,{Position=UDim2.fromOffset(0,0)},0.3,Enum.EasingStyle.Back)
         end)
+
+        -- left color bar
+        local bar=mk("Frame",SC,{Size=UDim2.fromOffset(3,52),Position=UDim2.fromOffset(0,14),
+            BackgroundColor3=catColor,ZIndex=13}); rnd(bar,2)
+
+        -- script name
+        mk("TextLabel",SC,{
+            Size=UDim2.new(1,-120,0,22),Position=UDim2.fromOffset(16,10),
+            BackgroundTransparency=1,
+            Text=scr.name,
+            Font=Enum.Font.GothamBold,TextSize=13,
+            TextColor3=locked and D.text2 or D.text0,
+            TextXAlignment=Enum.TextXAlignment.Left,ZIndex=13,
+        })
+
+        -- lock indicator
+        if locked then
+            local lockPill=mk("TextLabel",SC,{
+                Size=UDim2.fromOffset(0,16),Position=UDim2.fromOffset(16,32),
+                BackgroundColor3=Color3.fromRGB(50,20,20),BackgroundTransparency=0,
+                Text="  KEY REQUIRED  ",Font=Enum.Font.GothamBold,TextSize=10,
+                TextColor3=D.red,ZIndex=13,AutomaticSize=Enum.AutomaticSize.X,
+            }); rnd(lockPill,8)
+        end
+
+        -- description
+        mk("TextLabel",SC,{
+            Size=UDim2.new(1,-130,0,32),Position=UDim2.fromOffset(16,locked and 50 or 32),
+            BackgroundTransparency=1,Text=scr.desc,
+            Font=Enum.Font.Gotham,TextSize=11,TextColor3=D.text2,
+            TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,ZIndex=13,
+        })
+
+        -- button
+        if not locked then
+            local EB=mk("TextButton",SC,{
+                Size=UDim2.fromOffset(84,32),Position=UDim2.new(1,-92,1,-42),
+                BackgroundColor3=catColor,
+                Text="Run",Font=Enum.Font.GothamBold,TextSize=12,
+                TextColor3=D.white,ZIndex=13,AutoButtonColor=false,
+            })
+            rnd(EB,8); ripple(EB,D.white)
+            EB.MouseEnter:Connect(function() tw(EB,{BackgroundTransparency=0.25},0.15) end)
+            EB.MouseLeave:Connect(function() tw(EB,{BackgroundTransparency=0},0.15) end)
+            local code=scr.code
+            EB.MouseButton1Click:Connect(function() execCode(code) end)
+        end
+
+        SC.MouseEnter:Connect(function() tw(SC,{BackgroundColor3=D.bg2h},0.15) end)
+        SC.MouseLeave:Connect(function() tw(SC,{BackgroundColor3=D.bg2},0.15) end)
     end
 
-    -- Credits page
-    local CrPage=mk("Frame", Content, {Size=UDim2.fromScale(1,1), BackgroundTransparency=1, ZIndex=12, Visible=false})
-    tabPages[3]=CrPage
-    mk("TextLabel", CrPage, {Size=UDim2.new(1,0,0,50), Position=UDim2.fromOffset(20,20),
-        BackgroundTransparency=1, Text="Credits",
-        Font=Enum.Font.GothamBold, TextSize=24, TextColor3=T.Text,
-        TextXAlignment=Enum.TextXAlignment.Left, ZIndex=13})
-    for i,c in ipairs({
-        {"VeloxHub Team","Development and Design",T.Accent},
-        {"Stockfish Online","Chess Engine API",T.Cyan},
-        {"GitHub","Script Hosting",T.Blue},
-        {"WorkInk","Key System Provider",Color3.fromRGB(100,35,220)},
-    }) do
-        local row=mk("Frame", CrPage, {Size=UDim2.new(1,-40,0,52), Position=UDim2.fromOffset(20,60+(i-1)*60),
-            BackgroundColor3=T.Card, ZIndex=13}); rnd(row,10); brd(row,T.Border)
-        local ab=mk("Frame", row, {Size=UDim2.fromOffset(4,32), Position=UDim2.fromOffset(0,10),
-            BackgroundColor3=c[3], ZIndex=14}); rnd(ab,2)
-        mk("TextLabel", row, {Size=UDim2.new(1,-20,0,24), Position=UDim2.fromOffset(16,6),
-            BackgroundTransparency=1, Text=c[1], Font=Enum.Font.GothamBold,
-            TextSize=15, TextColor3=T.Text, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14})
-        mk("TextLabel", row, {Size=UDim2.new(1,-20,0,18), Position=UDim2.fromOffset(16,30),
-            BackgroundTransparency=1, Text=c[2], Font=Enum.Font.Gotham,
-            TextSize=12, TextColor3=T.Sub, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=14})
-    end
-
-    for i,tb in ipairs(tabBtns) do
-        tb.btn.MouseButton1Click:Connect(function()
-            for j,tb2 in ipairs(tabBtns) do
-                local on=j==i
-                tw(tb2.ind,{BackgroundTransparency=on and 0 or 1},0.2)
-                tw(tb2.lbl,{TextColor3=on and T.Accent or T.Muted},0.2)
-                tabPages[j].Visible=on
-            end
-        end)
-    end
-
-    -- RightShift toggle
+    -- RightShift
     local visible=true
     UserInputService.InputBegan:Connect(function(inp,gpe)
         if gpe then return end
         if inp.KeyCode==Enum.KeyCode.RightShift then
             visible=not visible
             if visible then
-                sp(Win,{Size=UDim2.fromOffset(800,500)},0.4); sp(Shadow,{Size=UDim2.fromOffset(820,520)},0.4)
+                sp(Win,{Size=UDim2.fromOffset(360,totalH)},0.4)
+                sp(glow,{Size=UDim2.fromOffset(400,totalH+40)},0.4)
             else
-                sp(Win,{Size=UDim2.fromOffset(0,0)},0.3); sp(Shadow,{Size=UDim2.fromOffset(0,0)},0.3)
+                sp(Win,{Size=UDim2.fromOffset(360,0)},0.3)
+                sp(glow,{Size=UDim2.fromOffset(0,0)},0.3)
             end
         end
     end)
 end
 
--- Main flow
-local function main()
-    local savedKey=""
-    pcall(function()
-        if isfile and isfile(CFG.KeyFile) then savedKey=readfile(CFG.KeyFile):match("^%s*(.-)%s*$") end
-    end)
-    local hasKey=false
-    if savedKey~="" then
-        local ok,res=pcall(function() return game:HttpGet(CFG.KeysURL,true) end)
-        if ok and res then
-            for line in res:gmatch("[^\n]+") do
-                if line:match("^%s*(.-)%s*$")==savedKey then hasKey=true; break end
-            end
+-- ═══════════════════════════════════════════════════
+--  NOT SUPPORTED
+-- ═══════════════════════════════════════════════════
+local function ShowNotSupported()
+    local Win = mk("Frame", ROOT, {
+        Size=UDim2.fromOffset(320,0),
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BackgroundColor3=D.bg1,
+        ClipsDescendants=true, ZIndex=10,
+    })
+    rnd(Win,14); brd(Win,D.border,1)
+    sp(Win,{Size=UDim2.fromOffset(320,220)},0.45)
+
+    -- top line
+    local tl=mk("Frame",Win,{Size=UDim2.fromOffset(0,2),BackgroundColor3=D.text2,ZIndex=11,BorderSizePixel=0})
+    tw(tl,{Size=UDim2.new(1,0,0,2)},0.6)
+
+    mk("TextLabel",Win,{
+        Size=UDim2.new(1,-30,0,30),Position=UDim2.fromOffset(16,16),
+        BackgroundTransparency=1,
+        Text="Game not supported",
+        Font=Enum.Font.GothamBold,TextSize=16,TextColor3=D.text0,
+        TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11,
+    })
+    mk("TextLabel",Win,{
+        Size=UDim2.new(1,-30,0,18),Position=UDim2.fromOffset(16,44),
+        BackgroundTransparency=1,
+        Text="PlaceId "..tostring(game.PlaceId).." has no scripts yet.",
+        Font=Enum.Font.Gotham,TextSize=11,TextColor3=D.text2,
+        TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11,
+    })
+
+    mk("Frame",Win,{Size=UDim2.new(1,0,0,1),Position=UDim2.fromOffset(0,68),
+        BackgroundColor3=D.border,ZIndex=11,BorderSizePixel=0})
+
+    mk("TextLabel",Win,{
+        Size=UDim2.new(1,-30,0,18),Position=UDim2.fromOffset(16,76),
+        BackgroundTransparency=1,Text="Supported games",
+        Font=Enum.Font.GothamBold,TextSize=11,TextColor3=D.text2,
+        TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11,
+    })
+
+    local list=mk("ScrollingFrame",Win,{
+        Size=UDim2.new(1,-12,0,114),Position=UDim2.fromOffset(6,96),
+        BackgroundTransparency=1,ScrollBarThickness=2,ScrollBarImageColor3=D.border,
+        CanvasSize=UDim2.fromScale(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=11,
+    })
+    mk("UIListLayout",list,{Padding=UDim.new(0,0),SortOrder=Enum.SortOrder.LayoutOrder})
+
+    for _,g in ipairs(GAMES) do
+        local cc=CAT_DOT[g.category] or D.accent
+        local row=mk("Frame",list,{Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,ZIndex=12})
+        local d=mk("Frame",row,{Size=UDim2.fromOffset(5,5),Position=UDim2.fromOffset(10,8),
+            BackgroundColor3=cc,ZIndex=13}); rnd(d,3)
+        mk("TextLabel",row,{Size=UDim2.new(1,-24,1,0),Position=UDim2.fromOffset(22,0),
+            BackgroundTransparency=1,Text=g.name.."  —  "..g.category,
+            Font=Enum.Font.Gotham,TextSize=11,TextColor3=D.text2,
+            TextXAlignment=Enum.TextXAlignment.Left,ZIndex=13})
+    end
+
+    mk("Frame",Win,{Size=UDim2.new(1,0,0,1),Position=UDim2.fromOffset(0,212),
+        BackgroundColor3=D.border,ZIndex=11,BorderSizePixel=0})
+
+    local cls=mk("TextButton",Win,{
+        Size=UDim2.new(1,0,0,30),Position=UDim2.fromOffset(0,212),
+        BackgroundColor3=D.bg0,
+        Text="Close",Font=Enum.Font.Gotham,TextSize=12,
+        TextColor3=D.text2,ZIndex=11,AutoButtonColor=false,
+    })
+    cls.MouseEnter:Connect(function() tw(cls,{TextColor3=D.text0},0.15) end)
+    cls.MouseLeave:Connect(function() tw(cls,{TextColor3=D.text2},0.15) end)
+    cls.MouseButton1Click:Connect(function() sp(Win,{Size=UDim2.fromOffset(320,0)},0.3); task.delay(0.3,function() Win:Destroy() end) end)
+end
+
+-- ═══════════════════════════════════════════════════
+--  MAIN
+-- ═══════════════════════════════════════════════════
+local function launch(hasKey)
+    if detectedGame then ShowGameUI(detectedGame,hasKey)
+    else ShowNotSupported() end
+end
+
+local savedKey=""
+pcall(function()
+    if isfile and isfile(CFG.KeyFile) then savedKey=readfile(CFG.KeyFile):match("^%s*(.-)%s*$") end
+end)
+local hasKey=false
+if savedKey~="" then
+    local ok,res=pcall(function() return game:HttpGet(CFG.KeysURL,true) end)
+    if ok and res then
+        for line in res:gmatch("[^\n]+") do
+            if line:match("^%s*(.-)%s*$")==savedKey then hasKey=true; break end
         end
     end
-    ShowLoading(function()
-        if hasKey then ShowMainHub(true)
-        else ShowKeyScreen(function(kv) ShowMainHub(kv) end) end
-    end)
 end
 
-main()
+if hasKey then launch(true)
+else ShowKeyScreen(function(kv) launch(kv) end) end
