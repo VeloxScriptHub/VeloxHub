@@ -27,7 +27,7 @@ local Config = {
         Enabled       = true,           -- set false to disable key system entirely
         SaveFile      = "VeloxHub_Key.txt",
         RemoteKeyURL  = "https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/keys.txt",
-        WorkInkURL    = "https://work.ink/YOUR_WORK_INK_ID",
+        WorkInkURL    = "https://work.ink/2sLw/veloxhub-key",
         LinkvertiseURL= "https://linkvertise.com/YOUR_ID/veloxhub-key",
     },
 
