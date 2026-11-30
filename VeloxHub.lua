@@ -28,7 +28,7 @@ local Config = {
         SaveFile      = "VeloxHub_Key.txt",
         RemoteKeyURL  = "https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/keys.txt",
         WorkInkURL    = "https://work.ink/2sLw/veloxhub-key",
-        LinkvertiseURL= "https://linkvertise.com/YOUR_ID/veloxhub-key",
+        LinkvertiseURL= "",  -- unused
     },
 
     Theme = {
@@ -606,7 +606,7 @@ local function BuildUI()
         New("TextLabel", {
             Size = UDim2.new(1,0,0,36), Position = UDim2.new(0,0,0,0),
             BackgroundTransparency = 1, ZIndex = 93,
-            Text = "Enter your VeloxHub key below, or get one for free via WorkInk or Linkvertise.",
+            Text = "Enter your VeloxHub key below, or get one for free via WorkInk.",
             TextColor3 = T.SubText, Font = Enum.Font.Gotham, TextSize = 12,
             TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
             Parent = KeyBody,
@@ -671,7 +671,7 @@ local function BuildUI()
 
         -- WorkInk button
         local WIBtn = New("TextButton", {
-            Size = UDim2.new(0.47,0,0,38), Position = UDim2.new(0,0,0,186),
+            Size = UDim2.new(1,0,0,38), Position = UDim2.new(0,0,0,186),
             BackgroundColor3 = Color3.fromRGB(255, 95, 50), ZIndex = 93,
             Text = "🔗  WorkInk", TextColor3 = T.White,
             Font = Enum.Font.GothamBold, TextSize = 13,
@@ -680,18 +680,6 @@ local function BuildUI()
         Corner(10, WIBtn)
         Hover(WIBtn, Color3.fromRGB(255,95,50), Color3.fromRGB(255,120,75))
         Ripple(WIBtn)
-
-        -- Linkvertise button
-        local LVBtn = New("TextButton", {
-            Size = UDim2.new(0.47,0,0,38), Position = UDim2.new(0.53,0,0,186),
-            BackgroundColor3 = Color3.fromRGB(50, 150, 255), ZIndex = 93,
-            Text = "🔗  Linkvertise", TextColor3 = T.White,
-            Font = Enum.Font.GothamBold, TextSize = 13,
-            AutoButtonColor = false, Parent = KeyBody,
-        })
-        Corner(10, LVBtn)
-        Hover(LVBtn, Color3.fromRGB(50,150,255), Color3.fromRGB(80,170,255))
-        Ripple(LVBtn)
 
         -- Continue free button
         local FreeBtn = New("TextButton", {
@@ -753,12 +741,6 @@ local function BuildUI()
 
         WIBtn.MouseButton1Click:Connect(function()
             OpenURL(Config.Keys.WorkInkURL)
-            StatusLabel.TextColor3 = T.Warning
-            StatusLabel.Text = "Link copied! Complete it, then paste your key above."
-        end)
-
-        LVBtn.MouseButton1Click:Connect(function()
-            OpenURL(Config.Keys.LinkvertiseURL)
             StatusLabel.TextColor3 = T.Warning
             StatusLabel.Text = "Link copied! Complete it, then paste your key above."
         end)
