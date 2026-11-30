@@ -187,7 +187,7 @@ print("VeloxHub: Inf Capacity active")
 
 local GAMES = {
     {
-        name="Sell Lemons", icon="🍋", category="Simulator", placeId=15532962292,
+        name="Sell Lemons", icon="🍋", category="Simulator", placeId=79268393072444,
         scripts={
             {name="Auto Farm + Sell + Upgrade", desc="Max speed, auto collect lemons, sell, buy upgrades, loop", key=false, code=SELL_LEMONS_CODE},
             {name="Inf Carry Capacity",          desc="Remove lemon carry limit completely",                     key=false, code=SELL_LEMONS_CAPAC},
