@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeloxHub — Get Key</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0a0a12;color:#eeeeff;font-family:'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .card{background:#14142000;border:1px solid #282840;border-radius:16px;padding:40px;text-align:center;max-width:480px;width:90%}
+  .bolt{font-size:52px;margin-bottom:12px}
+  h1{font-size:28px;font-weight:900;background:linear-gradient(90deg,#8044ff,#3278ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+  .sub{color:#8888aa;font-size:14px;margin-bottom:28px}
+  .key-box{background:#1a1a28;border:1px solid #383858;border-radius:10px;padding:16px 20px;font-family:monospace;font-size:17px;letter-spacing:2px;color:#c0a0ff;margin-bottom:14px;word-break:break-all}
+  .copy-btn{background:linear-gradient(90deg,#6e37f5,#3278ff);border:none;color:#fff;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:.2s}
+  .copy-btn:hover{opacity:.85}
+  .copy-btn:active{opacity:.7}
+  .note{color:#555577;font-size:12px;margin-top:16px}
+  .copied{color:#38be5a!important;font-size:13px;margin-top:8px;min-height:18px}
+  .card{background:#13131e}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="bolt">⚡</div>
+  <h1>VeloxHub</h1>
+  <p class="sub">Premium Roblox Script Hub — 200+ Games</p>
+  <div class="key-box" id="key">VELOXHUB-FREE-TEST-0001</div>
+  <button class="copy-btn" onclick="copyKey()">Copy Key</button>
+  <p class="copied" id="msg"></p>
+  <p class="note">Paste this key into VeloxHub when prompted.<br>Keys rotate regularly — bookmark this page.</p>
+</div>
+<script>
+function copyKey(){
+  navigator.clipboard.writeText(document.getElementById('key').textContent).then(()=>{
+    const m=document.getElementById('msg');
+    m.textContent='✓ Key copied!';
+    setTimeout(()=>m.textContent='',2500);
+  });
+}
+</script>
+</body>
+</html>

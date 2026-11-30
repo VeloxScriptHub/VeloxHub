@@ -19,7 +19,7 @@ local Config = {
     Hub = {
         Name       = "VeloxHub",
         Version    = "1.0.0",
-        Discord    = "discord.gg/veloxhub",
+        Discord    = "",
         GameCount  = "200+",
     },
 
