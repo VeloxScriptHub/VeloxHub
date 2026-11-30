@@ -598,56 +598,47 @@ local function BuildUI()
 
         -- Body
         local KeyBody = New("Frame", {
-            Size = UDim2.new(1,-32,0,280),
-            Position = UDim2.new(0,16,0,88),
+            Size = UDim2.new(1,-40,0,290),
+            Position = UDim2.new(0,20,0,90),
             BackgroundTransparency = 1, ZIndex = 92, Parent = KeyBox,
-        })
-
-        New("TextLabel", {
-            Size = UDim2.new(1,0,0,36), Position = UDim2.new(0,0,0,0),
-            BackgroundTransparency = 1, ZIndex = 93,
-            Text = "Enter your VeloxHub key below, or get one for free via WorkInk.",
-            TextColor3 = T.SubText, Font = Enum.Font.Gotham, TextSize = 12,
-            TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-            Parent = KeyBody,
         })
 
         -- Key Input
         local InputBG = New("Frame", {
-            Size = UDim2.new(1,0,0,42), Position = UDim2.new(0,0,0,44),
+            Size = UDim2.new(1,0,0,46), Position = UDim2.new(0,0,0,0),
             BackgroundColor3 = T.SurfaceAlt, ZIndex = 93, Parent = KeyBody,
         })
         Corner(10, InputBG)
         Stroke(1, T.Border, InputBG)
 
         local KeyInput = New("TextBox", {
-            Size = UDim2.new(1,-16,1,0), Position = UDim2.new(0,8,0,0),
+            Size = UDim2.new(1,-20,1,0), Position = UDim2.new(0,10,0,0),
             BackgroundTransparency = 1, ZIndex = 94,
             PlaceholderText = "VELOXHUB-XXXX-XXXX-XXXX",
             PlaceholderColor3 = T.Muted,
             Text = "", TextColor3 = T.Text,
-            Font = Enum.Font.GothamBold, TextSize = 13,
-            TextXAlignment = Enum.TextXAlignment.Left,
+            Font = Enum.Font.GothamBold, TextSize = 14,
+            TextXAlignment = Enum.TextXAlignment.Center,
             ClearTextOnFocus = false,
             Parent = InputBG,
         })
 
         -- Status label
         local StatusLabel = New("TextLabel", {
-            Size = UDim2.new(1,0,0,20), Position = UDim2.new(0,0,0,92),
+            Size = UDim2.new(1,0,0,18), Position = UDim2.new(0,0,0,52),
             BackgroundTransparency = 1, ZIndex = 93,
             Text = "", TextColor3 = T.Error,
             Font = Enum.Font.Gotham, TextSize = 11,
-            TextXAlignment = Enum.TextXAlignment.Left,
+            TextXAlignment = Enum.TextXAlignment.Center,
             Parent = KeyBody,
         })
 
         -- Redeem button
         local RedeemBtn = New("TextButton", {
-            Size = UDim2.new(1,0,0,40), Position = UDim2.new(0,0,0,118),
+            Size = UDim2.new(1,0,0,44), Position = UDim2.new(0,0,0,76),
             BackgroundColor3 = T.Accent, ZIndex = 93,
             Text = "Redeem Key", TextColor3 = T.White,
-            Font = Enum.Font.GothamBold, TextSize = 14,
+            Font = Enum.Font.GothamBold, TextSize = 15,
             AutoButtonColor = false, Parent = KeyBody,
         })
         Corner(10, RedeemBtn)
@@ -656,37 +647,38 @@ local function BuildUI()
         Gradient(RedeemBtn, 0, T.Accent, T.Blue)
 
         -- Divider
-        local Div = New("Frame", {
-            Size = UDim2.new(1,0,0,1), Position = UDim2.new(0,0,0,172),
+        New("Frame", {
+            Size = UDim2.new(1,0,0,1), Position = UDim2.new(0,0,0,138),
             BackgroundColor3 = T.Border, ZIndex = 93, Parent = KeyBody,
         })
         New("TextLabel", {
-            Size = UDim2.new(0,60,1,0),
+            Size = UDim2.new(0,80,0,18),
             AnchorPoint = Vector2.new(0.5,0.5),
-            Position = UDim2.new(0.5,0,0.5,0),
+            Position = UDim2.new(0.5,0,0,138),
             BackgroundColor3 = T.Surface, ZIndex = 94,
-            Text = "  GET KEY  ", TextColor3 = T.SubText,
+            Text = "— GET KEY FREE —", TextColor3 = T.SubText,
             Font = Enum.Font.GothamBold, TextSize = 10, Parent = KeyBody,
         })
 
         -- WorkInk button
         local WIBtn = New("TextButton", {
-            Size = UDim2.new(1,0,0,38), Position = UDim2.new(0,0,0,186),
-            BackgroundColor3 = Color3.fromRGB(255, 95, 50), ZIndex = 93,
-            Text = "🔗  WorkInk", TextColor3 = T.White,
-            Font = Enum.Font.GothamBold, TextSize = 13,
+            Size = UDim2.new(1,0,0,44), Position = UDim2.new(0,0,0,152),
+            BackgroundColor3 = Color3.fromRGB(90, 60, 200), ZIndex = 93,
+            Text = "⚡  Get Key via WorkInk", TextColor3 = T.White,
+            Font = Enum.Font.GothamBold, TextSize = 14,
             AutoButtonColor = false, Parent = KeyBody,
         })
         Corner(10, WIBtn)
-        Hover(WIBtn, Color3.fromRGB(255,95,50), Color3.fromRGB(255,120,75))
+        Hover(WIBtn, Color3.fromRGB(90,60,200), Color3.fromRGB(110,80,220))
         Ripple(WIBtn)
+        Gradient(WIBtn, 0, Color3.fromRGB(90,60,200), Color3.fromRGB(50,100,230))
 
         -- Continue free button
         local FreeBtn = New("TextButton", {
-            Size = UDim2.new(1,0,0,36), Position = UDim2.new(0,0,0,236),
+            Size = UDim2.new(1,0,0,38), Position = UDim2.new(0,0,0,208),
             BackgroundColor3 = T.SurfaceAlt, ZIndex = 93,
-            Text = "Continue without Key  (Free Version — Limited Scripts)",
-            TextColor3 = T.SubText, Font = Enum.Font.Gotham, TextSize = 11,
+            Text = "Continue Free  (Limited Scripts)",
+            TextColor3 = T.SubText, Font = Enum.Font.Gotham, TextSize = 12,
             AutoButtonColor = false, Parent = KeyBody,
         })
         Corner(10, FreeBtn)
