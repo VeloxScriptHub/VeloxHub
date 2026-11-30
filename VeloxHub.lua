@@ -399,6 +399,33 @@ local Games = {
             { Name = "Unit Dupe",       Desc = "Duplicate units exploit",      Free = false, Execute = function() print("[VeloxHub] AD UnitDupe") end },
         }
     },
+    {
+        Name = "RoChess", Icon = "♟️", Category = "Chess", PlaceId = "130878180532794",
+        Scripts = {
+            { Name = "Best Move Arrow", Desc = "AI suggests best move with arrow overlay", Free = true,
+              Execute = function()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()
+              end },
+        }
+    },
+    {
+        Name = "Chess Duels", Icon = "♟️", Category = "Chess", PlaceId = "89083628291452",
+        Scripts = {
+            { Name = "Best Move Arrow", Desc = "AI suggests best move with arrow overlay", Free = true,
+              Execute = function()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()
+              end },
+        }
+    },
+    {
+        Name = "Play Chess!", Icon = "♟️", Category = "Chess", PlaceId = "93365009198479",
+        Scripts = {
+            { Name = "Best Move Arrow", Desc = "AI suggests best move with arrow overlay", Free = true,
+              Execute = function()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/VeloxScriptHub/VeloxHub/master/chess_engine.lua",true))()
+              end },
+        }
+    },
 }
 
 -- [ UI ] -------------------------------------------------------------
