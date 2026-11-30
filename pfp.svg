@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d0d1a"/>
+      <stop offset="100%" style="stop-color:#140826"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8044ff"/>
+      <stop offset="100%" style="stop-color:#3278ff"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6e37f5"/>
+      <stop offset="50%" style="stop-color:#3278ff"/>
+      <stop offset="100%" style="stop-color:#6e37f5"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <clipPath id="circle">
+      <circle cx="250" cy="250" r="250"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="250" cy="250" r="250" fill="url(#bg)"/>
+
+  <!-- Ambient glow -->
+  <circle cx="250" cy="230" r="180" fill="#6e37f5" opacity="0.15" filter="url(#softglow)"/>
+
+  <!-- Outer ring -->
+  <circle cx="250" cy="250" r="238" fill="none" stroke="url(#ring)" stroke-width="3" opacity="0.8"/>
+
+  <!-- Inner ring -->
+  <circle cx="250" cy="250" r="220" fill="none" stroke="#6e37f5" stroke-width="1" opacity="0.3"/>
+
+  <!-- Dot accents on ring -->
+  <circle cx="250" cy="12" r="5" fill="#8044ff"/>
+  <circle cx="250" cy="488" r="5" fill="#3278ff"/>
+  <circle cx="12" cy="250" r="5" fill="#8044ff"/>
+  <circle cx="488" cy="250" r="5" fill="#3278ff"/>
+
+  <!-- Lightning bolt -->
+  <g transform="translate(145, 80)" filter="url(#glow)">
+    <polygon points="105,0 50,145 95,145 30,310 165,105 105,105 165,0"
+             fill="url(#accent)"/>
+  </g>
+
+  <!-- VeloxHub text -->
+  <text x="250" y="438"
+        font-family="Arial Black, Impact, sans-serif"
+        font-size="38" font-weight="900"
+        text-anchor="middle"
+        fill="url(#accent)"
+        filter="url(#glow)"
+        letter-spacing="1">VeloxHub</text>
+
+  <!-- Bottom line -->
+  <rect x="130" y="450" width="240" height="2" rx="1" fill="url(#accent)" opacity="0.5"/>
+</svg>
